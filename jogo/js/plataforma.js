@@ -25,6 +25,8 @@ function docRef(path){ return {
  async delete(){ await carregar(); await sb.from("documentos").delete().eq("caminho",path); },
  onSnapshot(cb,err){ let ch=null, vivo=true; (async()=>{ try{ const r=await this.get(); if(vivo) cb(r); ch=sb.channel("doc:"+path).on("postgres_changes",{event:"*",schema:"public",table:"documentos",filter:"caminho=eq."+path},pl=>{ const d=pl.new&&pl.new.dados; cb({exists:!!d,data:()=>d,metadata:{fromCache:false}}); }).subscribe(); }catch(e){ if(err) err(e); } })(); return ()=>{ vivo=false; if(ch) sb.removeChannel(ch); }; } }; }
 const db={ doc:docRef, collection:base=>({ doc:id=>docRef(base+"/"+id) }) };
+/* salas online guardadas, para voltar a um multijogador antigo */
+window.VDC_SALAS={ async listar(){ await carregar(); const s=await sessao(); if(!s) return null; const {data,error}=await sb.from("documentos").select("caminho,atualizado,dados").like("caminho","salas/%").order("atualizado",{ascending:false}).limit(25); if(error) throw error; return (data||[]).map(r=>({caminho:r.caminho,code:r.caminho.slice(6).replace(/^vdc-/,"").toUpperCase(),at:r.atualizado,dados:r.dados})); } };
 /* ---------- salas online ---------- */
 const room={ async join(nome){ await carregar(); const s=await sessao(); const me=(s&&s.user.id)||("anon-"+Math.random().toString(36).slice(2));
   const ch=sb.channel("sala:"+nome,{config:{presence:{key:me}}}); let cbs=[], errs=[], aberto=false, fila=null;

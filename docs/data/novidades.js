@@ -1,6 +1,10 @@
 /* Registo de alterações. A versão mais recente fica em primeiro lugar.
    O jogo mostra as novidades uma vez quando há uma versão nova, e o CHANGELOG.md do repositório é gerado a partir daqui. */
 window.NOVIDADES=[
+ {v:"1.3.3",d:"2026-12-11",t:"Continuar o multijogador online",itens:[
+  "Novo botão no menu principal: Continuar multijogador online. Mostra as partidas online guardadas na conta, com os jogadores, o mês e a hora da última jogada.",
+  "Escolhes a partida e carregas em «Sou …». O outro jogador faz o mesmo no aparelho dele e continuam os dois ao mesmo tempo, na mesma sala.",
+  "Se a partida tinha parado a meio da campanha, a campanha recomeça quando voltam."]},
  {v:"1.3.2",d:"2026-12-11",t:"Jogar volta a funcionar",itens:[
   "Um jogo guardado em julho de um ano de eleições ficava preso: a campanha tinha começado mas não aparecia. Agora a campanha abre sozinha.",
   "As atualizações chegam logo: o jogo instalado vai buscar a versão nova sempre que há internet.",

@@ -2,6 +2,12 @@
 
 O que mudou em cada atualização do Presidente da Câmara: Vale de Cambra.
 
+## 1.3.3 · Continuar o multijogador online (2026-12-11)
+
+- Novo botão no menu principal: Continuar multijogador online. Mostra as partidas online guardadas na conta, com os jogadores, o mês e a hora da última jogada.
+- Escolhes a partida e carregas em «Sou …». O outro jogador faz o mesmo no aparelho dele e continuam os dois ao mesmo tempo, na mesma sala.
+- Se a partida tinha parado a meio da campanha, a campanha recomeça quando voltam.
+
 ## 1.3.2 · Jogar volta a funcionar (2026-12-11)
 
 - Um jogo guardado em julho de um ano de eleições ficava preso: a campanha tinha começado mas não aparecia. Agora a campanha abre sozinha.

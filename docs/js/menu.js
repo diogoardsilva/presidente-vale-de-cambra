@@ -54,8 +54,25 @@ V.continuarMP=async function(S,m){ const mp=V.MP; V.audioUnlock&&V.audioUnlock()
  try{ const ref=await V.Reino.docRef(); if(ref){ const sn=await ref.get(); if(sn.exists){ const d=sn.data(); const S2=JSON.parse(d.s); if(S2&&S2.mp&&(S2.mp.seq||0)>=(S.mp.seq||0)) S=S2; } } }catch(e){}
  V.setS(S); V.Reino.registerParts(S); mp.rm.onPeers(mp._onPeers,e=>V.toast("Ligação perdida: "+e.code,"bad"));
  V.ovClose(); V.render(); V.Reino.publish(); V.Reino.listen();
- if(S.mp.auth===eu.pid){ V.Reino.sync(true); V.toast("Voltaste. És tu quem faz andar o jogo.","good"); } else V.toast("Voltaste à sala. A carregar o estado mais recente…","good"); };
+ if(S.mp.auth===eu.pid){ V.Reino.sync(true); V.toast("Voltaste. És tu quem faz andar o jogo.","good"); if(S.camp&&S.camp.mp&&!mp.G) setTimeout(()=>{ S.camp=null; V.toast("A partida tinha parado a meio da campanha. A campanha recomeça.",""); V.Reino.election(); },1500); } else V.toast("Voltaste à sala. A carregar o estado mais recente…","good"); };
 
+/* ---------- procurar multijogadores online guardados na conta ---------- */
+V.salasGuardadas=async function(volta){ volta=volta||V.intro; const L=window.VDC_SALAS;
+ if(!L){ V.ov(`<h1>Jogos online guardados</h1><p>Esta procura só funciona no site e nas apps, com a conta iniciada.</p><div class="btns"><button class="btn y" id="sgv">Voltar</button></div>`); $("#sgv").onclick=()=>volta(); return; }
+ V.ov(`<h1>Jogos online guardados</h1><p>A procurar…</p>`);
+ let lista=null; try{ lista=await L.listar(); }catch(e){ lista=[]; }
+ if(lista===null){ V.ov(`<h1>Jogos online guardados</h1><p>Inicia sessão na tua conta para veres os jogos online guardados.</p><div class="btns"><button class="btn y" id="sgc">Entrar na conta</button><button class="btn" id="sgv">Voltar</button></div>`); $("#sgc").onclick=()=>V.ecraConta?V.ecraConta():volta(); $("#sgv").onclick=()=>volta(); return; }
+ const jogos=[]; lista.forEach(r=>{ try{ const S=JSON.parse(r.dados.s); if(!S||!S.mp) return; S.mp.code=S.mp.code||r.code; jogos.push({r,S}); }catch(e){} });
+ const dt=iso=>{ const d=new Date(iso); return d.toLocaleDateString("pt-PT",{day:"numeric",month:"short"})+" às "+d.toLocaleTimeString("pt-PT",{hour:"2-digit",minute:"2-digit"}); };
+ V.ov(`<h1>Jogos online guardados</h1><p class="sub">Escolhe a partida e depois quem és. Para jogarem os dois ao mesmo tempo, o outro jogador faz o mesmo no aparelho dele.</p>
+ ${jogos.length?jogos.map((j,i)=>{ const S=j.S; const g=S.mp.players.find(p=>p.pid===S.mp.gov)||{}; return `<div class="card"><div class="sub">Sala ${esc(S.mp.code)} · última jogada ${esc(dt(j.r.at))}</div><h3>${esc(S.mp.players.map(p=>p.nome+" ("+p.sigla+")"+(p.bot?" 🤖":"")).join(" · "))}</h3><p>${esc(V.dstrS?V.dstrS(S.t):"")}${g.sigla?" · governa "+esc(g.sigla):""}${S.over?" · jogo terminado":""}</p><div class="btns">${S.mp.players.filter(p=>!p.bot).map(p=>`<button class="btn sm y" data-sg="${i}" data-pid="${esc(p.pid)}">Sou ${esc(p.nome)}</button>`).join("")}</div></div>`; }).join(""):`<div class="card"><p>Não há jogos online guardados na tua conta.</p><p class="note">Uma partida online só fica guardada se quem faz andar o jogo tiver a conta iniciada.</p></div>`}
+ <div class="btns"><button class="btn" id="sgv">Voltar</button></div>`);
+ $("#sgv").onclick=()=>{ V.sfx("click"); volta(); };
+ $$("[data-sg]").forEach(b=>b.onclick=()=>{ V.sfx("ok"); const j=jogos[+b.dataset.sg]; const S=j.S; S.mp.eu=b.dataset.pid; V.continuarMP(S,{eu:b.dataset.pid}); }); };
+const intro2=V.intro; V.intro=function(){ intro2.apply(V,arguments); const menu=$(".menu"); if(!menu||!window.VDC_SALAS) return; const mp=$("#mmp")||$("#monl");
+ const html=`<button class="mbtn" id="msalas">${V.MODO_IMG("vereacao")}<span><b>Continuar multijogador online</b><em>Volta a uma partida online guardada, com os mesmos jogadores</em></span></button>`;
+ if(mp) mp.insertAdjacentHTML("afterend",html); else { const nov=$("#mnov"); if(nov) nov.insertAdjacentHTML("beforebegin",html); else menu.insertAdjacentHTML("beforeend",html); }
+ $("#msalas").onclick=()=>{ V.audioUnlock&&V.audioUnlock(); V.salasGuardadas(); }; };
 /* quem governa saiu da sala: a oposição pode continuar com o computador a governar */
 setInterval(()=>{ const S=V.getS(); const R=V.Reino; if(!S||!S.mp||S.mp.mode!=="online"||!R.presentes) return; const auth=S.mp.auth; const aqui=R.presentes.includes(auth);
  const me=V.MP.me&&V.MP.me.pid; if(!me||auth===me) return; R.semAutor=aqui?0:(R.semAutor||0)+1;
