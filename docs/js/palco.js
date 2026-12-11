@@ -200,6 +200,7 @@ P.bancada=function(S,pid,local){ init(S); const p=pl(S,pid), g=Rn().govP(S); con
   h+=sec(`Assembleia de ${V.MESL[ses.mes]}`,dado?"":"!",`<p class="note">A sessão é em ${V.dstr(ses.t)}. Decide como o teu partido vota e o que dizes no período antes da ordem do dia.${ses.itens.length?"":" Nesta sessão não há votações previstas."}</p>
   ${ses.itens.map((it,k)=>`<div class="vrow"><span>${esc(it)}</span><div class="seg" data-it="${k}">${["sim","abs","nao"].map(v=>`<button class="${(vt[it]||"")===v?"on":""} ${v}" data-v="${v}">${VL[v]}</button>`).join("")}</div></div>`).join("")}
   <h3>Intervenção</h3><div class="iopts">${P.INTERV.map((x,k)=>`<button class="opt iop ${ses.interv[pid]===k?"on":""}" data-o="${k}"><b>${esc(x[0])}</b><span>${esc(x[1])}</span><span class="fal">${esc(intervTxt(S,pid,k))}</span></button>`).join("")}</div>
+  <h3>Pergunta ao presidente nesta sessão</h3>${S.mp.perg.some(x=>x.pid===pid&&x.t===S.t)?`<p class="note">Já fizeste a pergunta deste mês.</p>`:`<select id="sesperg"><option value="">Sem pergunta</option>${(window.PERG||[]).filter(q=>q[0]!=="custom"&&q[3](S)).map(q=>`<option value="${q[0]}">${esc(q[1])}: ${esc(fillPerg(S,q[2]))}</option>`).join("")}</select><p class="note">O presidente responde à frente de todos. Uma pergunta bem escolhida fragiliza-o.</p>`}
   <div class="btns"><button class="btn y" id="sesok">${dado?"Atualizar":"Entregar"}</button></div>`,"b-ses");
   if(ses.deb){ const a=ses.deb.ans[pid]; h+=sec(esc(ses.deb.nome),a?"":"!",a?`<div class="card"><p>Já respondeste. O resultado aparece no dia da sessão.</p></div>`:ses.deb.qs.map((qid,qi)=>{ const q=qDe(qid,false); return q?`<div class="card dq" data-qi="${qi}"><div class="tema">${esc(q[1])}</div><h3>${esc(q[2])}</h3><div class="btns col">${q[3].map((x,k)=>`<button class="btn ans" data-k="${k}">${esc(x[0])}</button>`).join("")}</div></div>`:""; }).join("")+`<div class="btns"><button class="btn y" id="debok" disabled>Entregar respostas</button></div>`,"b-deb"); } }
  /* cartas */
@@ -222,24 +223,45 @@ P.ligar=function(root,pid,feito){ const S=S_(); const ses=S.mp.ses; const go=c=>
  if(ses){ const vt=Object.assign({},ses.votos[pid]||{}); let io=ses.interv[pid];
   root.querySelectorAll(".seg").forEach(sg=>sg.querySelectorAll("button").forEach(b=>b.onclick=()=>{ sg.querySelectorAll("button").forEach(x=>x.classList.remove("on")); b.classList.add("on"); vt[ses.itens[+sg.dataset.it]]=b.dataset.v; V.sfx("click"); }));
   root.querySelectorAll(".iop").forEach(b=>b.onclick=()=>{ root.querySelectorAll(".iop").forEach(x=>x.classList.remove("on")); b.classList.add("on"); io=+b.dataset.o; V.sfx("click"); });
-  const ok=root.querySelector("#sesok"); if(ok) ok.onclick=()=>{ if(io==null){ V.toast("Escolhe a tua intervenção.","bad"); return; } go({k:"ses",sid:ses.id,v:vt,o:io}); };
+  const ok=root.querySelector("#sesok"); if(ok) ok.onclick=()=>{ if(io==null){ V.toast("Escolhe a tua intervenção.","bad"); return; } const sp=root.querySelector("#sesperg"); if(sp&&sp.value) P.send({k:"perg",q:sp.value},pid); go({k:"ses",sid:ses.id,v:vt,o:io}); };
   if(ses.deb){ const a=[]; root.querySelectorAll(".dq").forEach(dq=>dq.querySelectorAll(".ans").forEach(b=>b.onclick=()=>{ dq.querySelectorAll(".ans").forEach(x=>x.classList.remove("on")); b.classList.add("on"); a[+dq.dataset.qi]=+b.dataset.k; V.sfx("click"); const dk=root.querySelector("#debok"); if(dk) dk.disabled=a.filter(x=>x!=null).length<ses.deb.qs.length; }));
    const dk=root.querySelector("#debok"); if(dk) dk.onclick=()=>go({k:"deb",sid:ses.id,a}); } }
  const box=root.querySelector("#oppbox"); if(box) Rn()._wireOpp(box,pid,(a,arg,post,soPost)=>{ if(soPost){ const p=pl(S,pid); S.mp.post[kOf(p)]=post; if(!souAutor(S)) go({k:"acao",a:"",arg:"",post}); return; } go({k:"acao",a:a||"",arg,post}); }); };
 
+/* ---------- um jogador: perder as eleições e continuar na oposição ---------- */
+P.solo=S=>!!(S&&S.mp&&S.mp.solo);
+P.euPid=S=>P.solo(S)?(S.mp.players.find(p=>!p.bot)||{}).pid:me();
+P.soloOpos=S=>P.solo(S)&&S.mp.gov!==P.euPid(S);
+/* na oposição o tempo corre 3 vezes mais depressa: não és tu quem decide o dia a dia */
+V.ritmo=()=>{ const S=S_(); return P.soloOpos(S)?0.34:1; };
+P.perdeuSolo=function(S,race,res){ const wP=race.parties[res.win]; const eu=race.parties[0];
+ const players=race.parties.map((p,i)=>({pid:i===0?"eu":"bot_"+p.id,nome:i===0?S.nome:(V.PART[p.real]&&V.PART[p.real].cand)||("Candidato do "+p.sigla),sigla:p.sigla,cor:p.cor,ideo:p.ideo,real:p.real||null,party:p.nome,bot:i!==0,k0:i===0?"m0":(p.real||p.id)}));
+ const G={players};
+ S.over=false; S.camp=null;
+ S.mp={mode:"local",solo:1,code:"",players,gov:null,auth:null,forca:{},floc:{},post:{},fundos:{},done:{},nextOpp:S.t+3,seq:1};
+ players.forEach(p=>S.mp.fundos[p.pid]=p.pid==="eu"?Math.max(8000,(S.fundos||0)):20000);
+ const R=Rn(); const anterior=S.par&&S.par.sigla; R._applyElection(S,G,res); S.elec[S.elec.length-1].y=V.ym(S.t).y; S.mp.anterior={sigla:anterior};
+ const mp=MP(); mp.local=true; mp.isHost=true; mp.reign=true; mp.G=null; mp.inputs={}; init(S);
+ V.save(); V.render();
+ V.ov(`<h1>Perdeste as eleições</h1><p>O ${esc(wP.nome)} ganha a Câmara. Tu ficas na oposição com ${res.cam[0]} vereador${res.cam[0]===1?"":"es"} e ${res.am[0]} deputados municipais.</p>
+  <div class="card"><h3>O jogo continua</h3><ul class="odet"><li class="info">Agora quem governa é o computador. O tempo corre três vezes mais depressa.</li><li class="info">No botão Bancada tens as cartas dos moradores, as decisões do presidente para criticar ou aplaudir, as perguntas na Assembleia e uma ação por mês.</li><li class="info">Nas sessões da Assembleia votas, intervéns e podes fazer perguntas ao presidente.</li><li class="pos">Ganha força até às próximas eleições e volta à Câmara.</li></ul></div>
+  <div class="btns"><button class="btn y" id="opgo">Ir para a oposição</button></div>`);
+ V.sfx("bad"); $("#opgo").onclick=()=>{ V.sfx("ok"); V.ovClose(); V.render(); V.setPlay(true); }; };
+
 /* painel da oposição (online) */
-V.PANELS.oposicao=function(){ const S=S_(); if(!S.mp) return "<p>Só no multijogador.</p>"; init(S); const id=me()||(S.mp.players.find(p=>!p.bot&&p.pid!==S.mp.gov)||{}).pid;
+V.PANELS.oposicao=function(){ const S=S_(); if(!S.mp) return "<p>Só no multijogador.</p>"; init(S); const id=P.solo(S)?P.euPid(S):(me()||(S.mp.players.find(p=>!p.bot&&p.pid!==S.mp.gov)||{}).pid);
+ if(P.soloOpos(S)) return `<div id="bancada">${P.bancada(S,id,false)}</div>`;
  if(id===S.mp.gov) return P.govResumo(S);
  if(S.mp.mode==="local") return `<div class="card"><p>No mesmo aparelho, a oposição joga à vez: cartas, perguntas, votos e ações aparecem quando o aparelho lhes é passado.</p></div>`+P.govResumo(S);
  return `<div id="bancada">${P.bancada(S,id,false)}</div>`; };
 P.govResumo=function(S){ init(S); const pend=S.dec.filter(d=>d.perg).length; return `<div class="card"><h3>A oposição</h3>${S.mp.players.filter(p=>p.pid!==S.mp.gov).map(p=>`<div class="pbar"><span style="color:${esc(p.cor)}">${esc(p.sigla)}</span><span>${esc(p.nome)}</span><b>força ${Math.round((S.mp.forca[p.pid]||0)*10)/10}</b></div>`).join("")}</div>
  ${pend?`<div class="card warn"><p>Tens ${pend} pergunta${pend>1?"s":""} da oposição por responder em Decisões.</p></div>`:""}
  <h3>Últimas perguntas</h3>${S.mp.perg.slice(0,5).map(q=>`<div class="card"><div class="sub">${esc((pl(S,q.pid)||{}).sigla||"")} · ${esc(V.dstr(q.t))}</div><p>«${esc(q.txt)}»</p>${q.ans!=null?`<p class="note">Respondeste: ${esc(q.op)}</p>`:""}</div>`).join("")||"<p class='note'>Ainda sem perguntas.</p>"}`; };
-const after0=V.afterPanel; V.afterPanel=function(k,arg){ if(k!=="oposicao"){ if(after0) after0(k,arg); return; } const b=$("#bancada"); if(!b) return; P.ligar(b,me(),()=>V.openPanel("oposicao",true)); P.animar(b); };
+const after0=V.afterPanel; V.afterPanel=function(k,arg){ if(k!=="oposicao"){ if(after0) after0(k,arg); return; } const b=$("#bancada"); if(!b) return; P.ligar(b,P.euPid(S_()),()=>V.openPanel("oposicao",true)); P.animar(b); };
 
 /* ---------- no mesmo aparelho: a vez de cada partido da oposição ---------- */
 P.vez=null;
-P.rondaSessao=function(S){ const R=Rn(); if(R.busy||($("#ov")&&$("#ov").classList.contains("open"))){ setTimeout(()=>P.rondaSessao(S),800); return; } const ses=S.mp.ses; if(!ses) return; R.busy=true; R.pending=true; V.setPlay(false); const q=oppHum(S).filter(p=>ses.interv[p.pid]==null).map(p=>p.pid); const g=R.govP(S);
+P.rondaSessao=function(S){ const R=Rn(); if(P.soloOpos(S)){ V.alert({lvl:"info",ti:"Convocatória da Assembleia Municipal",tx:`Sessão em ${V.dstr(S.mp.ses.t)}. Abre a Bancada para votar, intervir e fazer perguntas.`,snd:"news",act:["oposicao"]}); return; } if(P.solo(S)&&S.mp.ses&&S.mp.ses.deb&&!S.mp.ses.deb.ans[S.mp.gov]){ V.setPlay(false); P.debateGov(S,()=>{ V.save(); V.render(); }); return; } if(P.solo(S)) return; if(R.busy||($("#ov")&&$("#ov").classList.contains("open"))){ setTimeout(()=>P.rondaSessao(S),800); return; } const ses=S.mp.ses; if(!ses) return; R.busy=true; R.pending=true; V.setPlay(false); const q=oppHum(S).filter(p=>ses.interv[p.pid]==null).map(p=>p.pid); const g=R.govP(S);
  const acaba=()=>{ R.busy=false; R.pending=false; V.save(); V.render(); };
  const next=()=>{ if(!q.length){ P.vez=null; if(S.mp.ses&&S.mp.ses.deb&&!g.bot&&!S.mp.ses.deb.ans[g.pid]) return R.passTo(g.pid,"responder ao debate",()=>P.debateGov(S,()=>{ acaba(); R.passTo(g.pid,"governar"); })); acaba(); if(!g.bot) R.passTo(g.pid,"governar"); else { V.ovClose(); V.setPlay(true); } return; }
   const pid=q.shift(); R.passTo(pid,"preparar a Assembleia",()=>{ P.vez=pid; P.ecraVez(S,pid,true,next); }); };
@@ -254,7 +276,7 @@ P.debateGov=function(S,cb){ const ses=S.mp.ses; if(!ses||!ses.deb||ses.deb.ans[S
   V.ov(`<div class="deb"><div class="dtop"><img src="${V.IC.debate}" alt=""><span>${esc(ses.deb.nome)} · prepara a resposta ${i+1} de ${qs.length}</span></div><div class="tema">${esc(q[1])}</div><h1>${esc(q[2])}</h1><p class="note">Governas: se usares números, vão ser verificados.</p><div class="btns col">${q[3].map((x,k)=>`<button class="btn ans" data-k="${k}">${esc(x[0])}</button>`).join("")}</div></div>`);
   $$(".ans").forEach(b=>b.onclick=()=>{ a[i]=+b.dataset.k; V.sfx("ok"); i++; ask(); }); }; ask(); };
 /* substitui a ronda da oposição do mesmo aparelho por uma mais completa */
-Rn().oppRound=function(){ const S=S_(); const R=Rn(); if(!S||!S.mp||S.camp||S.over){ R.pending=false; return; } if(R.busy){ setTimeout(R.oppRound,800); return; } if($("#ov").classList.contains("open")){ setTimeout(R.oppRound,700); return; }
+Rn().oppRound=function(){ const S=S_(); const R=Rn(); if(!S||!S.mp||S.camp||S.over){ R.pending=false; return; } if(P.solo(S)){ R.pending=false; init(S); S.mp.players.filter(p=>p.bot&&p.pid!==S.mp.gov).forEach(p=>{ if(V.R()<0.5){ const a=pick(["imprensa","terreno","mocao","poupar"]); R.oppAct(S,p.pid,a,a==="terreno"?pick(FREG).id:null,null); } }); if(P.soloOpos(S)){ const n=P.contagem(S,P.euPid(S)); if(n) V.alert({lvl:"info",ti:"Bancada da oposição",tx:`Tens ${n} coisa${n>1?"s":""} à tua espera: cartas, decisões do presidente e perguntas.`,snd:"news",act:["oposicao"]}); } return; } if(R.busy){ setTimeout(R.oppRound,800); return; } if($("#ov").classList.contains("open")){ setTimeout(R.oppRound,700); return; }
  init(S); R.busy=true; V.setPlay(false); const q=oppHum(S).map(p=>p.pid); const g=R.govP(S); const notas=[];
  S.mp.players.filter(p=>p.bot&&p.pid!==S.mp.gov).forEach(p=>{ if(V.R()<0.55){ const a=pick(["imprensa","terreno","mocao","auditoria","poupar"]); const m=R.oppAct(S,p.pid,a,a==="terreno"?pick(FREG).id:null,V.appr()<40?"bloq":null); if(m) notas.push(m); } if(V.R()<0.4){ const T=(window.PERG||[]).filter(x=>x[0]!=="custom"&&x[3](S)); if(T.length) addPerg(S,p.pid,pick(T)[0],null,null); } });
  const next=()=>{ P.vez=null; if(!q.length){ R.busy=false; R.pending=false; V.save(); V.render(); if(notas.length) V.alert({lvl:"mau",ti:"A oposição agiu",tx:notas.join(" "),snd:"alert"}); if(g.bot){ V.ovClose(); V.setPlay(true); } else R.passTo(g.pid,"governar"); return; }
@@ -273,9 +295,9 @@ const tick0=V.extraTick; V.extraTick=function(S){ if(tick0) tick0(S); if(!S.mp) 
 /* ---------- avisos para quem vê de fora (online) ---------- */
 P.onRemote=function(S){ if(!S||!S.mp) return; init(S); const l=S.mp.sesLog[0]; if(l&&!P.marca(l.id)&&S.mp.auth!==me()) setTimeout(()=>P.mostraSessao(l.rep),400);
  if(V.curPanelName&&V.curPanelName()==="oposicao") V.openPanel("oposicao",true); P.badge(); };
-P.badge=function(){ const S=S_(); let b=$("#bancbtn"); const ver=S&&S.mp&&online(S)&&S.mp.gov!==me(); if(!ver){ if(b) b.remove(); return; }
+P.badge=function(){ const S=S_(); let b=$("#bancbtn"); const ver=S&&S.mp&&((online(S)&&S.mp.gov!==me())||P.soloOpos(S)); if(!ver){ if(b) b.remove(); return; }
  if(!b){ b=document.createElement("button"); b.id="bancbtn"; b.innerHTML=`<span class="bi">🗳️</span><span>Bancada</span><i class="bdg"></i>`; b.onclick=()=>{ V.sfx("open"); V.openPanel("oposicao",false); }; document.body.appendChild(b); }
- const n=P.contagem(S,me()); const i=b.querySelector(".bdg"); i.textContent=n; i.style.display=n?"":"none"; b.classList.toggle("pulsa",n>0); };
+ const n=P.contagem(S,P.euPid(S)); const i=b.querySelector(".bdg"); i.textContent=n; i.style.display=n?"":"none"; b.classList.toggle("pulsa",n>0); };
 const render0=V.render; V.render=function(){ render0.apply(V,arguments); try{ P.badge(); }catch(e){} };
 
 /* ---------- pequenas animações do que acabou de aparecer ---------- */

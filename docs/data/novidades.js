@@ -1,6 +1,12 @@
 /* Registo de alterações. A versão mais recente fica em primeiro lugar.
    O jogo mostra as novidades uma vez quando há uma versão nova, e o CHANGELOG.md do repositório é gerado a partir daqui. */
 window.NOVIDADES=[
+ {v:"1.4",d:"2026-12-11",t:"Perder não é o fim",itens:[
+  "No modo de um jogador, quando perdes as eleições o jogo continua: ficas na oposição e o computador governa.",
+  "Na oposição o tempo corre três vezes mais depressa, porque não és tu quem decide o dia a dia.",
+  "O botão Bancada aparece também no modo de um jogador: cartas dos moradores, decisões do presidente para criticar ou aplaudir, perguntas e uma ação por mês.",
+  "Nas sessões da Assembleia podes fazer uma pergunta ao presidente, além de votar e intervir. Isto também funciona no multijogador.",
+  "Nas eleições seguintes fazes campanha outra vez para voltar à Câmara."]},
  {v:"1.3.3",d:"2026-12-11",t:"Continuar o multijogador online",itens:[
   "Novo botão no menu principal: Continuar multijogador online. Mostra as partidas online guardadas na conta, com os jogadores, o mês e a hora da última jogada.",
   "Escolhes a partida e carregas em «Sou …». O outro jogador faz o mesmo no aparelho dele e continuam os dois ao mesmo tempo, na mesma sala.",

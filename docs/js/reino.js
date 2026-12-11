@@ -50,6 +50,7 @@ function applyElection(S,G,res){ const w=G.players[res.win]; const wp=S.mp.playe
  S.mood=0; S.loc=S.loc.map(v=>v*.5); S.camp=null; S.acordo=null; S.mandStart=S.t; S.debtAtElec=S.debt;
  S.mp.forca={}; S.mp.floc={}; S.mp.post={}; S.mp.nextOpp=S.t+3; S.mp.done={};
  V.news(prev&&prev!==w.pid?`${w.nome} é o novo presidente da Câmara`:`${w.sigla} governa Vale de Cambra`,`${pc(res.tot[res.win]/res.valT*100,1)} dos votos e ${res.cam[res.win]} vereadores.`,"good"); }
+R._applyElection=applyElection;
 /* ---------- depois da noite eleitoral do multijogador ---------- */
 R.afterNight=function(G,res){ const mp=MP(); let S=V.getS();
  const online=!mp.local; const w=G.players[res.win];
@@ -165,7 +166,7 @@ R.onPeers=function(list){ const mp=MP(); const S=V.getS();
 })(window.V);
 /* quem não governa (online) só pode ver: bloqueia as ações de governo */
 (function(V){ const BLOCK=["loan","a","ruaobra","proj","novalinha","nlcriar","lclose","com","camp","build","tax","soc","pay","obra","o","lei","fix","dem","dec","big","acordo","x","v","lf","lp","fi","fg","id"];
- const guard=e=>{ const S0=V.getS(); const naoGov=V.Reino.isViewer()||!!(S0&&S0.mp&&S0.mp.govAus&&S0.mp.gov!==(V.MP.me&&V.MP.me.pid)); if(!naoGov||V.MP.G) return; const el=e.target.closest("button,select,input,.opt,.acard"); if(!el||el.closest("#oppbox")||el.closest("#bancada")||el.closest(".menuj")||el.closest("#bar")||el.closest("#hud")) return;
+ const guard=e=>{ const S0=V.getS(); const naoGov=V.Reino.isViewer()||!!(S0&&S0.mp&&S0.mp.govAus&&S0.mp.gov!==(V.MP.me&&V.MP.me.pid))||!!(V.Palco&&V.Palco.soloOpos(S0)); if(!naoGov||V.MP.G) return; const el=e.target.closest("button,select,input,.opt,.acard"); if(!el||el.closest("#oppbox")||el.closest("#bancada")||el.closest(".menuj")||el.closest("#bar")||el.closest("#hud")) return;
   if(["rq","sx","sok","vok","dok","pgo"].includes(el.id)) return; const ks=Object.keys(el.dataset||{}); if(!ks.some(k=>BLOCK.includes(k))&&!["rsy","rsn","reset"].includes(el.id)) return;
   e.stopPropagation(); e.preventDefault(); V.toast("Só quem governa pode decidir. Tu fazes oposição.","bad"); V.sfx&&V.sfx("no"); };
  document.addEventListener("click",guard,true); document.addEventListener("change",guard,true); })(window.V);

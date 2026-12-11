@@ -268,7 +268,7 @@ V.wantPlay=()=>want;
 V.isPlaying=()=>playing;
 function frame(now){ const dt=Math.min(100,now-last); last=now; T0+=dt; const S=S_();
  { const hh=held(); if(hh!==frame.lh){ frame.lh=hh; V.setPlay(want,true); } }
- if(S&&playing&&!S.over&&!S.camp&&!held()){ acc+=dt; $("#mbar i").style.width=Math.min(100,acc/SPD[speed]*100)+"%"; if(acc>=SPD[speed]){ acc=0; V.tick(); } }
+ if(S&&playing&&!S.over&&!S.camp&&!held()){ acc+=dt; const dur=SPD[speed]*(V.ritmo?V.ritmo():1); $("#mbar i").style.width=Math.min(100,acc/dur*100)+"%"; if(acc>=dur){ acc=0; V.tick(); } }
  if(M.ovDirty){ M.buildOverlay(overlayFn()); M.ovDirty=false; }
  const cx=M.ctx; if(!cx){ requestAnimationFrame(frame); return; } const vw=M.getView(), cam=M.cam;
  cx.setTransform(vw.DPR,0,0,vw.DPR,0,0); cx.imageSmoothingEnabled=false; cx.fillStyle="#0f1a26"; cx.fillRect(0,0,vw.CW,vw.CH);

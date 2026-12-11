@@ -182,9 +182,9 @@ section.banc{margin:14px 0}section.banc>h2{display:flex;align-items:center;gap:8
 .seg{display:inline-flex;border:1px solid var(--line2);border-radius:12px;overflow:hidden}.seg button{background:transparent;border:0;color:var(--ink);padding:8px 12px;font:inherit;font-size:13.5px;cursor:pointer;transition:background .2s}
 .seg button.on.sim{background:rgba(124,213,106,.3)}.seg button.on.nao{background:rgba(255,107,91,.3)}.seg button.on.abs{background:rgba(201,196,166,.25)}
 .iopts{display:grid;gap:8px}.iop.on,.ans.on{outline:2px solid var(--y);background:rgba(245,197,66,.12)!important}.iop .fal{display:block;font-style:italic;font-size:13px;color:var(--mute);margin-top:4px}
-#bancbtn{position:fixed;left:12px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:40;display:flex;align-items:center;gap:6px;padding:10px 14px;border-radius:999px;border:1px solid var(--line2);background:var(--glass);color:var(--ink);font:inherit;font-weight:700;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 24px rgba(0,0,0,.4);cursor:pointer;animation:entra .4s ease both}
+#bancbtn{position:fixed;left:12px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:30;display:flex;align-items:center;gap:6px;padding:10px 14px;border-radius:999px;border:1px solid var(--line2);background:var(--glass);color:var(--ink);font:inherit;font-weight:700;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 24px rgba(0,0,0,.4);cursor:pointer;animation:entra .4s ease both}
 #bancbtn .bi{font-size:18px}#bancbtn .bdg{position:absolute;top:-6px;right:-6px}#bancbtn.pulsa{animation:pulsa2 2s ease infinite}
-body.land #bancbtn{bottom:14px;left:12px}
+body.land #bancbtn{bottom:14px;left:12px}body.panel #bancbtn{display:none}
 /* espera na campanha */
 .dots{display:inline-flex;gap:4px;margin-left:8px;vertical-align:middle}.dots i{width:7px;height:7px;border-radius:50%;background:var(--y);animation:ponto 1.2s infinite}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
 .quem{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.pensa{padding:4px 10px;border-radius:99px;border:1px solid color-mix(in srgb,var(--c,#7fb0ff) 70%,transparent);background:color-mix(in srgb,var(--c,#7fb0ff) 18%,transparent);font-size:13px;animation:pulsa2 2.4s ease infinite}
