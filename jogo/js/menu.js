@@ -67,3 +67,14 @@ const pub0=V.Reino.onPeers; V.Reino.onPeers=function(list){ const S=V.getS(); co
 })(window.V);
 /* segurança: se a vez da oposição ficou presa sem nada no ecrã, o tempo volta a poder andar */
 (function(V){ let n=0; setInterval(()=>{ const R=V.Reino; const ov=document.querySelector("#ov.open"); if(R&&R.pending&&!R.busy&&!ov){ n++; if(n>=3){ R.pending=false; n=0; } } else n=0; },2000); })(window.V);
+/* botão grande de jogar no meio do ecrã quando o tempo está parado */
+(function(V){ const $=V.$; let el=null;
+ function joga(e){ if(e){ e.preventDefault(); e.stopPropagation(); } try{ V.audioUnlock&&V.audioUnlock(); }catch(_){} const S=V.getS(); if(!S) return; if(S.camp&&!S.mp&&V.retomaCampanha){ V.retomaCampanha(S); return; } if(document.body.classList.contains("panel")&&V.closePanel) V.closePanel(); V.setPlay(true); try{ V.sfx("ok"); }catch(_){} atualiza(); }
+ function atualiza(){ const S=V.getS(); const pb=$("#play"); const parado=!!(S&&!S.over&&S.mode==="solo"&&pb&&pb.classList.contains("off")&&!document.querySelector("#ov.open")&&!document.body.classList.contains("panel")&&!V.PLACE&&!(V.Reino&&V.Reino.isViewer&&V.Reino.isViewer()));
+  if(!el){ el=document.createElement("button"); el.id="bigplay"; el.type="button"; el.innerHTML='<span class="tri"></span><b>Jogar</b>'; el.addEventListener("click",joga); document.body.appendChild(el); }
+  el.classList.toggle("on",parado); }
+ setInterval(atualiza,400);
+ /* o botão do canto também responde ao toque, mesmo que o clique se perca */
+ const liga=()=>{ const pb=$("#play"); if(!pb||pb._toque) return; pb._toque=1; let t0=0; pb.addEventListener("touchend",e=>{ t0=Date.now(); setTimeout(()=>{ if(pb._ultimoClique<t0){ pb.click(); } },350); },{passive:true}); pb.addEventListener("click",()=>{ pb._ultimoClique=Date.now(); },true); pb._ultimoClique=0; };
+ if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",liga); else liga();
+})(window.V);
