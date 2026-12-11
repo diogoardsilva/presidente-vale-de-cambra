@@ -76,10 +76,21 @@ jobs:
           npx cap add android
           npx cap sync android
       - name: Ícone
-        working-directory: android/android/app/src/main/res
         run: |
-          rm -rf mipmap-anydpi-v26
-          for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do n=${d%%:*}; s=${d##*:}; convert ../../../../../../assets/icon-512.png -filter point -resize ${s}x${s} mipmap-$n/ic_launcher.png; cp mipmap-$n/ic_launcher.png mipmap-$n/ic_launcher_round.png; rm -f mipmap-$n/ic_launcher_foreground.png; done
+          pip install pillow
+          python - <<'PY'
+          import os, shutil
+          from PIL import Image
+          res="android/android/app/src/main/res"
+          shutil.rmtree(os.path.join(res,"mipmap-anydpi-v26"),ignore_errors=True)
+          src=Image.open("assets/icon-512.png").convert("RGBA")
+          for n,s in [("mdpi",48),("hdpi",72),("xhdpi",96),("xxhdpi",144),("xxxhdpi",192)]:
+              d=os.path.join(res,"mipmap-"+n); os.makedirs(d,exist_ok=True)
+              im=src.resize((s,s),Image.NEAREST)
+              for f in ("ic_launcher.png","ic_launcher_round.png"): im.save(os.path.join(d,f))
+              fg=os.path.join(d,"ic_launcher_foreground.png")
+              if os.path.exists(fg): os.remove(fg)
+          PY
       - name: Compilar o APK
         working-directory: android/android
         run: |
