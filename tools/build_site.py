@@ -15,6 +15,7 @@ files=[]
 for d,_,fs in os.walk(OUT):
     for f in fs: files.append(os.path.relpath(os.path.join(d,f),OUT).replace(os.sep,'/'))
 h=hashlib.sha1()
+if os.path.exists(os.path.join(R,'tools','config.json')): h.update(open(os.path.join(R,'tools','config.json'),'rb').read())
 for f in sorted(files): h.update(open(os.path.join(OUT,f),'rb').read())
 ver=h.hexdigest()[:10]
 open(os.path.join(OUT,'sw.js'),'w').write(f'''/* guarda o jogo no aparelho para abrir sem internet; versão {ver} */
