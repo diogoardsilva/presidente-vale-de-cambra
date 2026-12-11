@@ -38,6 +38,9 @@ function ligarBotao(){ const b=$("#menub"); if(b) b.onclick=e=>{ e.stopPropagati
 if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",ligarBotao); else ligarBotao();
 document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&V.getS()&&!$("#ov").classList.contains("open")) V.menuJogo(); });
 
+/* ---------- um jogo guardado a meio da campanha: a campanha recomeça ---------- */
+V.retomaCampanha=function(S){ if(!S||!S.camp||S.mp) return; S.camp=null; V.ovClose(); V.toast("O jogo foi guardado a meio da campanha. A campanha recomeça do início.",""); setTimeout(()=>V.Camp.start(),300); };
+const setS1=V.setS; V.setS=function(S){ const r=setS1.apply(V,arguments); if(S&&S.camp&&!S.mp&&!(V.Camp&&V.Camp.race&&V.Camp.race._S===S)) setTimeout(()=>{ if(V.getS()===S&&S.camp&&!document.querySelector("#ov.open")) V.retomaCampanha(S); },500); return r; };
 /* ---------- continuar um multijogador guardado ---------- */
 V.continuarMP=async function(S,m){ const mp=V.MP; V.audioUnlock&&V.audioUnlock();
  if(S.mp.mode==="local"){ V.setS(S); mp.local=true; mp.reign=true; mp.isHost=true; mp.G=null; V.Reino.registerParts(S); V.ovClose(); V.render(); const g=V.Reino.govP(S); V.toast("Partida retomada.","good"); if(g.bot) V.setPlay(true); else V.Reino.passTo(g.pid,"governar"); return; }
@@ -62,3 +65,5 @@ setInterval(()=>{ const S=V.getS(); const R=V.Reino; if(!S||!S.mp||S.mp.mode!=="
 /* quem governa voltou: devolve-lhe o jogo */
 const pub0=V.Reino.onPeers; V.Reino.onPeers=function(list){ const S=V.getS(); const r=pub0.apply(V.Reino,arguments); if(S&&S.mp&&S.mp.govAus&&S.mp.auth===(V.MP.me&&V.MP.me.pid)&&list.some(v=>v.pid===S.mp.govAus)){ S.mp.auth=S.mp.govAus; S.mp.govAus=null; V.Reino._forcar=true; V.Reino.sync(true); V.Reino._forcar=false; V.toast("Quem governa voltou e retomou o jogo.","good"); } return r; };
 })(window.V);
+/* segurança: se a vez da oposição ficou presa sem nada no ecrã, o tempo volta a poder andar */
+(function(V){ let n=0; setInterval(()=>{ const R=V.Reino; const ov=document.querySelector("#ov.open"); if(R&&R.pending&&!R.busy&&!ov){ n++; if(n>=3){ R.pending=false; n=0; } } else n=0; },2000); })(window.V);

@@ -1,6 +1,10 @@
 /* Registo de alterações. A versão mais recente fica em primeiro lugar.
    O jogo mostra as novidades uma vez quando há uma versão nova, e o CHANGELOG.md do repositório é gerado a partir daqui. */
 window.NOVIDADES=[
+ {v:"1.3.2",d:"2026-12-11",t:"Jogar volta a funcionar",itens:[
+  "Um jogo guardado a meio da campanha ficava parado: o botão de jogar não fazia nada. Agora a campanha recomeça quando o abres.",
+  "O botão de jogar explica sempre porque é que o tempo não anda (campanha, jogo acabado ou oposição online).",
+  "Se a vez da oposição ficar presa sem nada no ecrã, o jogo desbloqueia sozinho."]},
  {v:"1.3.1",d:"2026-12-11",t:"Botão de jogar sempre à vista",itens:[
   "No telemóvel na vertical, o botão de jogar e pausar estava escondido fora do ecrã. Agora os botões ficam sempre à direita e só os números de cima deslizam.",
   "Ao sair do menu com Continuar, o tempo volta a andar se estava a andar.",

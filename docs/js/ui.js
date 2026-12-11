@@ -326,7 +326,7 @@ window.addEventListener("resize",orient); orient();
 
 /* ---------- arranque ---------- */
 V.uiInit=function(){ buildTools(); M.attach($("#map")); M.buildSettlements(); placeLand(); M.drawTerrain(); initAnim(); requestAnimationFrame(frame);
- $("#play").onclick=()=>{ const S=S_(); V.audioUnlock(); if(!S||S.mode!=="solo"||$("#ov").classList.contains("open")) return; if(curPanel) closePanel(); V.setPlay(!want); V.sfx(want?"ok":"close"); };
+ $("#play").onclick=()=>{ const S=S_(); V.audioUnlock(); if(!S||S.mode!=="solo"||$("#ov").classList.contains("open")) return; if(S.over){ V.toast("Este jogo acabou. Volta ao menu para começar outro.","bad"); return; } if(S.camp&&!S.mp&&V.retomaCampanha){ V.retomaCampanha(S); return; } if(S.camp){ V.toast("Durante a campanha o tempo não anda: segue as semanas da campanha.",""); return; } if(curPanel) closePanel(); V.setPlay(!want); V.sfx(want?"ok":"close"); };
  $("#spd").onclick=()=>{ V.audioUnlock(); speed=(speed+1)%3; acc=Math.min(acc,SPD[speed]); V.setPlay(want,true); V.sfx("click"); V.toast(["Velocidade normal","Velocidade 2×","Velocidade 3×"][speed],""); };
  $("#zin").onclick=()=>{ M.zoom(1.4); V.sfx("click"); }; $("#zout").onclick=()=>{ M.zoom(1/1.4); V.sfx("click"); }; $("#zfit").onclick=()=>{ M.fit(); V.sfx("click"); };
  $("#mute").onclick=()=>{ V.audioUnlock(); V.AU.on=!V.AU.on; $("#mute").innerHTML=img(V.AU.on?"som":"mudo"); try{ localStorage.setItem("vdc-snd",V.AU.on?"1":"0"); }catch(_){} if(V.AU.master) V.AU.master.gain.value=V.AU.on?V.AU.vol:0; if(V.AU.on){ if(!V.AU.mus&&V.startMusic) V.startMusic(); V.sfx("ok"); V.toast("Som ligado. Se não ouvires nada, confirma o volume e o botão de silêncio do telemóvel.",""); } else V.toast("Som desligado",""); };
