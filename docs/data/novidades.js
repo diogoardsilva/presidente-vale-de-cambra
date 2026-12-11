@@ -1,6 +1,11 @@
 /* Registo de alterações. A versão mais recente fica em primeiro lugar.
    O jogo mostra as novidades uma vez quando há uma versão nova, e o CHANGELOG.md do repositório é gerado a partir daqui. */
 window.NOVIDADES=[
+ {v:"1.5",d:"2026-12-11",t:"Mais um jogador a meio",itens:[
+  "Online: em Continuar multijogador online, quem chega pode carregar em «Jogar pelo …» e fica no lugar de um partido do computador.",
+  "Quando essa pessoa sai da sala, o computador volta a jogar por esse partido ao fim de cerca de meio minuto.",
+  "No mesmo aparelho: no menu ☰ há o botão Jogadores, para pôr alguém a jogar por um partido do computador ou devolvê-lo.",
+  "Só os partidos da oposição podem ser assumidos. O partido que governa continua com quem lá está."]},
  {v:"1.4",d:"2026-12-11",t:"Perder não é o fim",itens:[
   "No modo de um jogador, quando perdes as eleições o jogo continua: ficas na oposição e o computador governa.",
   "Na oposição o tempo corre três vezes mais depressa, porque não és tu quem decide o dia a dia.",

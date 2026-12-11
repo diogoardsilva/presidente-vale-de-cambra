@@ -149,7 +149,7 @@ R.listen=async function(){ if(unsub) return; const ref=await R.docRef(); if(!ref
   else { if(cur&&cur.mp&&cur.mp.auth===me()) return; if(cur&&cur.mp&&cur.mp.seq>=d.seq) return; }
   MP().G=null; MP().campOn=false; MP().isHost=false; V.setS(S2); R.registerParts(S2); MP().reign=true; if(!MP().G) { MP().campOn=false; if($("#ov").classList.contains("open")&&/A preparar o mandato/.test($("#ovb").innerHTML)) V.ovClose(); } V.render(); if(V.MAP) V.MAP.ovDirty=true; if(V.Palco) V.Palco.onRemote(S2); },()=>{}); };
 /* presença durante o reinado */
-R.publish=function(){ const mp=MP(); if(mp.local||!mp.rm||!mp.me) return; const S=V.getS(); const mine={vdc:{pid:mp.me.pid,nm:mp.me.nome.slice(0,24),sg:mp.me.sigla,cor:mp.me.cor,ideo:mp.me.ideo,real:mp.me.real||"",party:(mp.me.party||"").slice(0,34),in:mp.inputs[mp.me.pid]||{},host:mp.isHost&&mp.G?1:0,rg:1,auth:S&&S.mp&&S.mp.auth===me()?1:0,cmd:R.cmd||null,cq:R.cq||[]}};
+R.publish=function(){ const mp=MP(); if(mp.local||!mp.rm||!mp.me) return; const S=V.getS(); const mine={vdc:{pid:mp.me.pid,nm:mp.me.nome.slice(0,24),sg:mp.me.sigla,cor:mp.me.cor,ideo:mp.me.ideo,real:mp.me.real||"",party:(mp.me.party||"").slice(0,34),in:mp.inputs[mp.me.pid]||{},host:mp.isHost&&mp.G?1:0,rg:1,auth:S&&S.mp&&S.mp.auth===me()?1:0,cmd:R.cmd||null,cq:R.cq||[],tm:mp.me.toma?1:0}};
  if(mp.isHost&&mp.G) mine.vdc.G=mp._enc(mp.G);
  mp.rm.presence(mine).catch(()=>{}); };
 R.sendCmd=function(a,arg,post){ const S=V.getS(); R.cmd={k:a?qkey(S):"p"+Date.now()%1e6,a:a||"",arg:arg||"",post:post||""}; R.publish(); };
@@ -158,6 +158,7 @@ function applyInbox(S){ Object.keys(inbox).forEach(pid=>{ const c=inbox[pid]; if
 R.onPeers=function(list){ const mp=MP(); const S=V.getS();
  list.forEach(v=>{ if(v.cmd&&v.pid!==me()){ const old=inbox[v.pid]; if(!old||old.k!==v.cmd.k||old.a!==v.cmd.a||old.post!==v.cmd.post) inbox[v.pid]=Object.assign({},v.cmd); } if(v.in) mp.inputs[v.pid]=v.in; });
  R.presentes=list.map(v=>v.pid);
+ if(S&&S.mp&&S.mp.auth===me()){ list.forEach(v=>{ if(!v.tm) return; const p=S.mp.players.find(x=>x.pid===v.pid); if(p&&p.bot&&p.pid!==S.mp.gov){ p.bot=false; p.temp=1; p.nomeBot=p.nome; p.nome=v.nm||p.nome; S.mp.seq=(S.mp.seq||0)+1; V.news(`${p.nome} entra no jogo`,`Passa a jogar pelo ${p.sigla}, no lugar do computador.`,"good"); V.toast(`${p.nome} entrou e joga pelo ${p.sigla}.`,"good"); V.render(); R.sync(); } }); }
  if(S&&S.mp&&S.mp.auth===me()){ const before=S.mp.seq; applyInbox(S); if(V.Palco) V.Palco.applyInbox(S,list.filter(v=>v.pid!==me())); if(S.mp.seq!==before){ V.render(); R.sync(); } }
  /* campanha a decorrer */
  const h=list.find(v=>v.host&&v.G); if(h&&h.pid!==me()&&!(h.G.ph==="noite"&&!mp.G)){ const G=mp._dec(h.G); if(!mp.G||G.seq!==mp.G.seq||G.ph!==mp.G.ph){ mp.G=G; mp.campOn=true; mp.isHost=false; mp._renderFor(me()); } return true; }

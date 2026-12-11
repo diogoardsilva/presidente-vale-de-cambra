@@ -2,6 +2,13 @@
 
 O que mudou em cada atualização do Presidente da Câmara: Vale de Cambra.
 
+## 1.5 · Mais um jogador a meio (2026-12-11)
+
+- Online: em Continuar multijogador online, quem chega pode carregar em «Jogar pelo …» e fica no lugar de um partido do computador.
+- Quando essa pessoa sai da sala, o computador volta a jogar por esse partido ao fim de cerca de meio minuto.
+- No mesmo aparelho: no menu ☰ há o botão Jogadores, para pôr alguém a jogar por um partido do computador ou devolvê-lo.
+- Só os partidos da oposição podem ser assumidos. O partido que governa continua com quem lá está.
+
 ## 1.4 · Perder não é o fim (2026-12-11)
 
 - No modo de um jogador, quando perdes as eleições o jogo continua: ficas na oposição e o computador governa.
