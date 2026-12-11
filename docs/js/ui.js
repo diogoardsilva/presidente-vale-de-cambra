@@ -257,7 +257,7 @@ function frame(now){ const dt=Math.min(100,now-last); last=now; T0+=dt; const S=
  const cx=M.ctx; if(!cx){ requestAnimationFrame(frame); return; } const vw=M.getView(), cam=M.cam;
  cx.setTransform(vw.DPR,0,0,vw.DPR,0,0); cx.imageSmoothingEnabled=false; cx.fillStyle="#0f1a26"; cx.fillRect(0,0,vw.CW,vw.CH);
  cx.save(); cx.translate(vw.CW/2,vw.CH/2); cx.scale(cam.z,cam.z); cx.translate(-cam.x,-cam.y);
- cx.drawImage(M.terr,0,0); if(V.drawOSM) V.drawOSM(cx); if(mode) cx.drawImage(M.ovc,0,0,M.WW,M.WH);
+ if(V.drawFora) V.drawFora(cx); cx.drawImage(M.terr,0,0); if(V.drawForaBorda) V.drawForaBorda(cx); if(V.drawOSM) V.drawOSM(cx); if(mode) cx.drawImage(M.ovc,0,0,M.WW,M.WH);
  /* água a brilhar */
  if(!mode){ cx.fillStyle="rgba(255,255,255,.18)"; const ph=Math.floor(T0/300); for(let k=0;k<M.RIVER.length-1;k+=1){ const a=M.k2w(M.RIVER[k][0],M.RIVER[k][1]); if((k+ph)%4===0) cx.fillRect(Math.round(a[0]),Math.round(a[1]),2,1); } }
  if(M.zoomRel()<3.2||!V.drawOSM) LANDP.forEach(l=>M.drawCivic(cx,l.p[0]*M.TS,l.p[1]*M.TS,l.k));

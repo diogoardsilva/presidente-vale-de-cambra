@@ -33,7 +33,7 @@ const TIPOS=[
  ["limpeza","Ação de limpeza do rio Caima em {F}","Voluntários a tirar lixo das margens.",2,"amb","1k",["ps","cdu","livre","be"]],
  ["reuniao_moradores","Reunião com moradores de {L}","Querem falar das estradas, do saneamento e da iluminação.",3,"queixas","",["cdu","ch"]],
  ["missa","Missa de ação de graças em {F}","O padre conta com a presença do presidente da Câmara.",1,"rural","",["cds"]],
- ["concerto","Concerto da {O}","No Centro de Artes e Espetáculos. Casa cheia, se fores.",2,"cultura","4k",["ps","livre"]],
+ ["concerto","Concerto da Banda de Música de {F}","No Centro de Artes e Espetáculos. Casa cheia, se fores.",2,"cultura","4k",["ps","livre"]],
  ["biblioteca","Apresentação de um livro na Biblioteca Municipal","Um autor da terra lança um livro sobre a história de {F}.",1,"cultura","",["ps","livre"]],
  ["empresarios","Almoço com os empresários","A associação empresarial quer menos derrama e mais zona industrial.",3,"emp","",["psd","cds","il"]],
  ["sindicato","Reunião com o sindicato dos trabalhadores municipais","Pedem aumentos e mais pessoal na recolha do lixo.",3,"trab","",["cdu","ps","be"]],
@@ -72,9 +72,9 @@ const DEST=["Fátima","Braga","Viana do Castelo","Aveiro","Coimbra","Lamego","Gu
 const TEMAS=["as estradas","os esgotos","a falta de médicos","as obras paradas","a dívida da Câmara","o preço da água","os transportes","a recolha do lixo","as escolas","os incêndios","a zona industrial","a habitação"];
 const kv=s=>s?(+s.replace(",",".").replace("k",""))*1000:0;
 let idc=1;
-function genConvite(S,t,dia){ const r=V.R; const T=TIPOS[Math.floor(r()*TIPOS.length)]; const f=FREG[Math.floor(r()*FREG.length)]; const L=pick(LUG[f.id]); const orgs=ORGS(f.curto); const O=pick(orgs);
+function genConvite(S,t,dia){ const r=V.R; const mes=V.ym(t).m; let T=null; for(let tent=0;tent<20;tent++){ const c=TIPOS[Math.floor(r()*TIPOS.length)]; if(["dia_municipio","25abril","natal","feira_livro"].includes(c[0])) continue; if(V.textoOK&&!V.textoOK(c[1]+" "+c[2],mes)) continue; if(c[0]==="rally"&&(mes<3||mes>9)) continue; T=c; break; } if(!T) return null; const f=FREG[Math.floor(r()*FREG.length)]; const L=pick(LUG[f.id]); const orgs=ORGS(f.curto); const O=pick(orgs);
  const E=pick(V.BIZ0.filter(b=>b[6]==="fab"||b[3]===f.id)||V.BIZ0)[1]; const P=V.OPP.length?pick(V.OPP):"psd"; const X=S.done.length?pick(S.done).nome||"uma obra":"uma rua repavimentada";
- const fill=s=>s.replace(/\{F\}/g,f.nome).replace(/\{L\}/g,L).replace(/\{O\}/g,O).replace(/\{E\}/g,E).replace(/\{P\}/g,V.pname(P)).replace(/\{T\}/g,pick(TEMAS)).replace(/\{D\}/g,pick(DEST)).replace(/\{X\}/g,X);
+ const fill=s=>s.replace(/\{F\}/g,f.nome).replace(/\{L\}/g,L).replace(/\{O\}/g,O).replace(/\{E\}/g,E).replace(/\{P\}/g,V.pname(P)).replace(/\{T\}/g,pick(TEMAS)).replace(/\{D\}/g,pick(DEST)).replace(/\{X\}/g,X).replace(/\b(da|a|A|pela) (Clube|Grupo|Corpo|Centro|Agrupamento|Rancho)\b/g,(m0,a,b)=>({da:"do",a:"o",A:"O",pela:"pelo"}[a])+" "+b).replace(/\b(da|a|A|pela) Bombeiros\b/g,(m0,a)=>({da:"dos",a:"os",A:"Os",pela:"pelos"}[a])+" Bombeiros");
  const key=T[0]+"|"+f.id+"|"+L; S.convUsed=S.convUsed||{}; if(S.convUsed[key]&&r()<.85) return null; S.convUsed[key]=1;
  return {id:"c"+(S.t*100+idc++),t,dia,tipo:T[0],f:f.id,ti:fill(T[1]),tx:fill(T[2]),peso:T[3],tag:T[4],apoio:kv(T[5]),gostam:T[6],par:T[0]==="oposicao"?P:null,estado:"pendente"}; }
 function convidar(S){ const d=V.ym(S.t); const n=ri(2,4); const used=[]; for(let k=0;k<n;k++){ let dia; do{ dia=ri(1,28); }while(used.includes(dia)); used.push(dia); const c=genConvite(S,S.t,dia); if(c) S.conv.push(c); }

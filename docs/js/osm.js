@@ -9,6 +9,18 @@ const WPK=10*M.TS; /* píxeis do mundo por km */
 const kw=(x,y)=>M.k2w(x,y);
 /* ---------- desenhar a camada ---------- */
 V.drawOSM=function(cx){ if(!ok) return; const z=M.zoomRel(); const a=cl(0.5+(z-1)*0.55,0.5,1); const sm=cx.imageSmoothingEnabled; cx.imageSmoothingEnabled=z<2.4; cx.globalAlpha=a; cx.drawImage(img,0,0,img.width/O.ppk*WPK,img.height/O.ppk*WPK); cx.globalAlpha=1; cx.imageSmoothingEnabled=sm; };
+/* ---------- terreno à volta do mapa, para não haver bordas pretas ao afastar ---------- */
+let fora=null, foraPat=null;
+function criarFora(){ fora=document.createElement("canvas"); fora.width=fora.height=96; const x=fora.getContext("2d"); const C=["#33502b","#3c5a31","#456637","#4f6f3b","#2d4626","#5a7343","#6c7d4b"]; let s=12345; const r=()=>(s=(s*16807)%2147483647)/2147483647;
+ for(let j=0;j<96;j+=3) for(let i=0;i<96;i+=3){ const n=Math.sin(i*0.09)+Math.cos(j*0.07)+Math.sin((i+j)*0.05); x.fillStyle=C[Math.max(0,Math.min(C.length-1,Math.floor((n+3)/6*C.length+r()*1.6-0.8)))]; x.fillRect(i,j,3,3); }
+ for(let k=0;k<40;k++){ x.fillStyle=r()<.5?"#25391f":"#6f8a4f"; x.fillRect(Math.floor(r()*32)*3,Math.floor(r()*32)*3,3,3); }
+ x.fillStyle="rgba(10,18,28,.28)"; x.fillRect(0,0,96,96); }
+V.drawFora=function(cx){ if(!fora) criarFora(); if(!foraPat) foraPat=cx.createPattern(fora,"repeat"); cx.fillStyle=foraPat; cx.fillRect(-M.WW*3,-M.WH*3,M.WW*7,M.WH*7);
+ /* o terreno continua para lá das bordas como um espelho, sem costuras */
+ const W=M.WW,H=M.WH; for(let i=-1;i<=1;i++) for(let j=-1;j<=1;j++){ if(!i&&!j) continue; cx.save(); cx.translate(i===0?0:(i<0?0:2*W),j===0?0:(j<0?0:2*H)); cx.scale(i?-1:1,j?-1:1); cx.drawImage(M.terr,0,0); if(V.drawOSM) V.drawOSM(cx); cx.restore(); }
+ cx.fillStyle="rgba(8,14,22,.32)"; cx.fillRect(-W,-H,W,3*H); cx.fillRect(W,-H,W,3*H); cx.fillRect(0,-H,W,H); cx.fillRect(0,H,W,H); };
+V.drawForaBorda=function(cx){ return; const W=M.WW,H=M.WH,b=40; const g=(x0,y0,x1,y1)=>{ const gr=cx.createLinearGradient(x0,y0,x1,y1); gr.addColorStop(0,"rgba(30,45,30,.85)"); gr.addColorStop(1,"rgba(30,45,30,0)"); return gr; };
+ cx.fillStyle=g(0,0,b,0); cx.fillRect(0,0,b,H); cx.fillStyle=g(W,0,W-b,0); cx.fillRect(W-b,0,b,H); cx.fillStyle=g(0,0,0,b); cx.fillRect(0,0,W,b); cx.fillStyle=g(0,H,0,H-b); cx.fillRect(0,H-b,W,b); };
 /* ---------- trânsito pelas estradas verdadeiras ---------- */
 V._rd=O.roads.slice(0,28).map(r=>{ const pts=r.p.map(q=>kw(q[0],q[1])); let L=0; const seg=[]; for(let k=1;k<pts.length;k++){ const d=Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]); seg.push(d); L+=d; } return {pts,seg,L}; });
 /* ---------- empresas ---------- */

@@ -344,7 +344,7 @@ V.scen=d=>d.dyn||CENI[d.sid];
 V.genDec=function(sid,ctx){ let c; ctx=ctx||{}; let dyn=null;
  if(sid==="__esc"){ dyn=V.makeEsc(ctx); c=dyn; }
  else if(sid){ c=CENI[sid]; if(!c) return; }
- else { const pick2=V.drawFromDeck(S,(id,f)=>{ const cc=CENI[id]; return cc&&condOk(cc)&&!S.dec.some(d=>d.sid===id); }); if(!pick2) return; c=CENI[pick2.sid]; if(ctx.f===undefined) ctx.f=pick2.f; }
+ else { const pick2=V.drawFromDeck(S,(id,f)=>{ const cc=CENI[id]; return cc&&condOk(cc)&&(!V.mesOK||V.mesOK(cc,ym(S.t).m))&&!S.dec.some(d=>d.sid===id); }); if(!pick2) return; c=CENI[pick2.sid]; if(ctx.f===undefined) ctx.f=pick2.f; }
  const f=ctx.f!==undefined&&ctx.f!==null?ctx.f:(c[3]&&!["*","u","r"].includes(c[3])&&FI[c[3]]!=null?c[3]:(ctx.f===null?null:resolveF(c[3]))); const rua=ctx.rua!==undefined?ctx.rua:ruaPara(f); const emp=ctx.emp||(pick(big())||{}).id; const par=ctx.par||pick(V.OPP.filter(p=>(S.cam[p]||0)+(S.am[p]||0)>0).concat(["psd"]));
  const s=f?V.MAP.seat[f]:V.MAP.city; const pos=[s[0]+ri(-9,9),s[1]+ri(-9,9)];
  const d={uid:S.uid++,sid:c[0],f,rua,emp,par,n:ri(20,140),prazo:S.t+2,pos,cat:c[1]}; if(dyn){ d.dyn=dyn; d.lvl=ctx.lvl; d.orig=ctx.orig; } S.dec.push(d); S.used[c[0]]=S.t;
@@ -413,7 +413,7 @@ V.tick=function(){ if(S.over||S.camp) return; S.t++; const d=ym(S.t);
  V.LEIS.forEach(l=>{ if(!V.lawOn(l.id)) return; Object.entries(l.dr||{}).forEach(([k,v])=>S.svc[k]=cl(S.svc[k]+v,0,100)); if(l.popm) S.pop[1]+=l.popm; if(l.sanm) S.san=S.san.map(v=>cl(v+l.sanm,0,100)); if(l.cred) S.cred=cl(S.cred+l.cred,0,100); });
  S.est=S.est.map(v=>cl(v-.22,0,100));
  incidents(); autoEvents();
- S.fu.filter(f=>f.t<=S.t).forEach(f=>{ S.fu=S.fu.filter(q=>q!==f); if(f.sid==="__esc"||CENI[f.sid]) V.genDec(f.sid,f); });
+ S.fu.filter(f=>f.t<=S.t).forEach(f=>{ if(f.sid==="__esc"&&f.orig&&V.textoOK&&!V.textoOK(f.orig,ym(S.t).m)){ S.fu=S.fu.filter(q=>q!==f); return; } const cc=CENI[f.sid]; if(cc&&V.mesOK&&!V.mesOK(cc,ym(S.t).m)&&(f.adi=(f.adi||0)+1)<12){ f.t=S.t+1; return; } S.fu=S.fu.filter(q=>q!==f); if(f.sid==="__esc"||CENI[f.sid]) V.genDec(f.sid,f); });
  if(V.extraTick) V.extraTick(S);
  if(--S.nextDec<=0&&S.dec.length<3){ V.genDec(); S.nextDec=ri(1,2); }
  if(--S.nextReq<=0&&S.reqs.length<4){ V.genReq(); S.nextReq=ri(1,3)-(S.flags.zi!=null&&V.R()<.5?1:0)-(S.tax.derr<.5&&V.R()<.3?1:0); }

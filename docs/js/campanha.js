@@ -23,6 +23,22 @@ V.PROMS=[
 ];
 /* acontecimentos de campanha */
 V.CEV=[
+ ["Pergunta difícil num café","Um senhor pergunta-te, à frente de todos, porque devia confiar em ti.",[["Responder com calma e números","Ganhas respeito.","ref+1 cred+1"],["Responder com uma piada","Uns riem-se, outros não.","jov+1 ref-1"]]],
+ ["Vídeo teu a ajudar num acidente","Paraste para ajudar um motociclista caído. Alguém filmou.",[["Não comentar","O vídeo espalha-se sozinho.","mom+2"],["Partilhar o vídeo","Parece aproveitamento.","mom+0 cred-1"]]],
+ ["Associação de comerciantes quer compromisso","Querem estacionamento gratuito no centro.",[["Prometer 1 hora grátis","Comerciantes contentes.","com+3"],["Dizer que vais estudar","Neutro.",""]]],
+ ["Erro de português num cartaz","Um cartaz teu tem um erro e virou piada nas redes.",[["Corrigir e rir de ti próprio","Simpatia.","mom+1 jov+1"],["Apagar e não falar nisso","Continua a circular.","mom-1"]]],
+ ["Convite para um programa de rádio de humor","Querem que vás a um programa de humor.",[["Ir","Os jovens gostam, os mais velhos nem tanto.","jov+2 ref-1"],["Não ir","Nada muda.",""]]],
+ ["Antigo autarca apoia-te","Um antigo presidente de junta muito respeitado declara apoio.",[["Aparecer com ele em público","Reforça nas aldeias.","agr+2 ref+2"],["Agradecer em privado","Discreto.","ref+1"]]],
+ ["Cães atacam ovelhas durante a campanha","Os pastores de uma aldeia pedem que os candidatos digam o que fazem.",[["Ir lá e propor solução","Pastores contentes.","agr+3"],["Mandar uma nota","Fraco.","agr-1"]]],
+ ["Fake news sobre impostos","Circula que vais subir o IMI. É mentira.",[["Desmentir com um vídeo claro","Resolve.","mom+1"],["Ignorar","Alguns acreditam.","fam-2 ref-1"]]],
+ ["Debate improvisado na feira","Outro candidato desafia-te para discutir ali na feira.",[["Aceitar","Corre bem se estiveres preparado.","mom+1 com+1"],["Recusar educadamente","Parece fuga.","mom-1"]]],
+ ["Empresa local oferece carrinhas","Uma empresa oferece carrinhas para a campanha.",[["Aceitar e declarar","Mais alcance.","all+1"],["Recusar","Evitas suspeitas.","cred+2"]]],
+ ["Pedido de ajuda de uma família","Uma família pede ajuda urgente por causa de uma casa a cair.",[["Ajudar sem câmaras","Sabe-se depois e cai bem.","ref+2 fam+1"],["Prometer tratar quando ganhares","Parece eleitoralismo.","fam-1"]]],
+ ["Chuva no dia do comício","O comício no centro está ameaçado pela chuva.",[["Mudar para um pavilhão","Custa dinheiro, salva o comício.","fund-2000 mom+1"],["Fazer à chuva","Épico ou desastre.","mom+0"]]],
+ ["Jornal nacional faz reportagem","Um jornal nacional vem ver as eleições no interior.",[["Mostrar as aldeias e os problemas","Boa imagem.","mom+2 agr+1"],["Falar só de política nacional","Os locais não gostam.","agr-1 ref-1"]]],
+ ["Sindicato pede reunião","O sindicato dos trabalhadores municipais quer saber o que propões.",[["Reunir e ouvir","Trabalhadores contentes.","ope+2"],["Não ir","Ficam desconfiados.","ope-2"]]],
+ ["Jovens pedem debate online","Um grupo de jovens organiza um debate em direto.",[["Participar","Os jovens gostam.","jov+3"],["Não participar","Perdes a oportunidade.","jov-1"]]],
+
  ["Gafe num vídeo","Um vídeo teu a confundir o nome de uma freguesia circula nas redes.",[["Rir de ti próprio e pedir desculpa","Ganhas simpatia.","mom+1"],["Dizer que o vídeo foi cortado","Ninguém acredita.","mom-3 cred-2"]]],
  ["Apoio de uma figura local","Um antigo presidente de uma IPSS quer aparecer contigo num comício.",[["Aceitar","Os reformados gostam.","ref+2 mom+1"],["Recusar educadamente","Neutro.",""]]],
  ["Chuva estraga a arruada","Choveu a cântaros. Quase ninguém veio.",[["Fazer porta a porta de guarda-chuva","Quem te vê respeita.","agr+1 ref+1"],["Cancelar","Poupas energia.",""]]],
@@ -73,6 +89,22 @@ V.Race={
   {k:"ataque",nome:"Atacar um adversário",desc:"Pode resultar ou virar-se contra ti.",custo:0,at:1,ef:""},
   {k:"fundos",nome:"Angariar fundos",desc:"Jantar de apoiantes.",custo:0,ef:"fund+12000"},
   {k:"preparar",nome:"Preparar o próximo debate",desc:"Estudar números e respostas.",custo:0,ef:"deb+3"},
+  {k:"caravana",nome:"Caravana automóvel",desc:"Carros com bandeiras a percorrer uma freguesia.",custo:2500,fr:1,ef:"esf+4 jov+1"},
+  {k:"jantar",nome:"Jantar-comício",desc:"Jantar num restaurante da freguesia, com discurso.",custo:6000,fr:1,ef:"esf+3 ref+1 mom+1"},
+  {k:"aldeias",nome:"Volta às aldeias",desc:"Um dia inteiro de carro, lugar a lugar.",custo:1200,fr:1,ef:"esf+3 agr+2"},
+  {k:"missa",nome:"Adro da igreja ao domingo",desc:"Cumprimentar as pessoas à saída da missa.",custo:0,fr:1,ef:"esf+2 ref+2"},
+  {k:"clube",nome:"Jogo do clube da terra",desc:"Ver o jogo na bancada com os adeptos.",custo:300,fr:1,ef:"esf+2 jov+1 ope+1"},
+  {k:"radio",nome:"Entrevista na rádio local",desc:"Meia hora em direto: corre bem ou mal.",custo:0,ef:"ref+1.5 agr+1 mom+0.5"},
+  {k:"videos",nome:"Vídeos nas aldeias",desc:"Vídeos curtos com moradores de cada lugar.",custo:1500,ef:"jov+3 fam+0.5"},
+  {k:"outdoor",nome:"Outdoor gigante",desc:"Na entrada da cidade, junto à estrada nacional.",custo:9000,ef:"all+1 mom+1"},
+  {k:"brindes",nome:"Bonés, sacos e canetas",desc:"Brindes com o logótipo do partido.",custo:3000,ef:"all+0.6"},
+  {k:"empresarios",nome:"Almoço com empresários",desc:"Ouvir quem dá emprego no concelho.",custo:1000,ef:"com+3 ope+0.5"},
+  {k:"bombeiros",nome:"Visita aos bombeiros",desc:"Conhecer o quartel e as viaturas.",custo:0,ef:"ref+1 agr+1 mom+0.5"},
+  {k:"secundaria",nome:"Debate na escola secundária",desc:"Perguntas dos alunos de 17 e 18 anos.",custo:0,ef:"jov+2.5 fam+1"},
+  {k:"sondagem",nome:"Encomendar uma sondagem",desc:"Saber onde estás forte e fraco.",custo:4000,ef:"deb+1 mom+0.5"},
+  {k:"voluntarios",nome:"Recrutar voluntários",desc:"Mais gente para distribuir folhetos.",custo:0,ef:"all+0.5 mom+0.5"},
+  {k:"feiras_gado",nome:"Feira de gado e produtos da terra",desc:"Falar de leite, javalis e caminhos.",custo:400,ef:"agr+3 ref+1"},
+  {k:"ginasio",nome:"Manhã num ginásio e numa corrida",desc:"Imagem de energia.",custo:200,ef:"jov+1.5 fam+0.5"},
  ],
  applyTokens(race,P,str,fid){ if(!str) return; str.split(/\s+/).forEach(t=>{ const m=t.match(/^([a-z]+)([+-][\d.]+)$/); if(!m) return; const k=m[1],v=parseFloat(m[2]);
   if(SEGS.includes(k)) P.seg[k]+=v; else if(k==="mom") P.mom+=v; else if(k==="esf"&&fid) P.esf[fid]+=v*(V.RUR.includes(fid)?1.15:1); else if(k==="all") FREG.forEach(f=>P.esf[f.id]+=v); else if(k==="fund") P.fundos+=v; else if(k==="deb") P.prep=(P.prep||0)+v; else if(k==="cred"&&race.solo&&P.id==="us"){ const S=V.getS(); S.cred=cl(S.cred+v,0,100); } }); },
@@ -84,7 +116,7 @@ V.Race={
  aiTurn(race,pi){ const P=race.parties[pi]; const big=FREG.reduce((a,f)=>a+P.base[f.id],0)/7>20; for(let n=0;n<(big?3:2);n++){ const opts=V.Race.ACTS.filter(a=>a.custo<=P.fundos&&!a.pr&&!a.at&&a.k!=="preparar"); let A=pick(opts); if(P.fundos<5000&&V.R()<.6) A=V.Race.ACTS.find(a=>a.k==="fundos");
    let arg=null; if(A.fr){ const fs=FREG.slice().sort((a,b)=>(P.base[b.id]-P.base[a.id])+rf(-8,8)); arg=fs[0].id; } V.Race.act(race,pi,A.k,arg); } P.mom+=rf(-0.6,0.6); },
  weekEnd(race){ race.parties.forEach(P=>{ P.mom*=0.92; FREG.forEach(f=>P.esf[f.id]*=0.97); P.fundos+=race.solo&&P.id==="us"?1500+Math.max(0,V.appr()-45)*150:1800; }); race.sem++; },
- debateQs(race,n){ const pool=window.DEB.filter(q=>!race.used.includes(q[0])&&q[0]!=="d_ultima"); const out=[]; while(out.length<n&&pool.length){ const q=pool.splice(ri(0,pool.length-1),1)[0]; out.push(q); race.used.push(q[0]); } return out; },
+ debateQs(race,n){ const pool=window.DEB.filter(q=>!race.used.includes(q[0])&&q[0]!=="d_ultima"&&!(window.DEB_ATAQUE_GOVERNO||[]).includes(q[0])&&!((race.estreia||!race.solo)&&q[0]==="d_promessas")); const out=[]; while(out.length<n&&pool.length){ const q=pool.splice(ri(0,pool.length-1),1)[0]; out.push(q); race.used.push(q[0]); } return out; },
  checkClaim(c){ if(!c) return null; const S=V.getS(); if(!S||S.mode!=="solo") return false; if(S.estreia) return null;
   const m={div:()=>S.debt<S.start.debt*0.97,emp:()=>S.unemp<S.start.unemp-0.2,obra:()=>S.done.length>=3,esg:()=>V.sanMed()>S.start.san+2,imp:()=>S.tax.imi<S.start.imi||S.tax.irs<S.start.irs||S.tax.derr<S.start.derr,sau:()=>S.svc.sau>S.start.svc.sau+2,seg:()=>S.svc.seg>S.start.svc.seg+2,cul:()=>S.svc.cul>55,pro:()=>{ const p=S.promessas.filter(x=>x.mand===S.mand-1); return p.length===0?S.mand>1:p.filter(x=>x.ok).length>=p.length*0.6; }};
   return m[c]?m[c]():false; },
@@ -146,8 +178,8 @@ C.endWeek=function(){ const race=C.race; V.sfx("page"); for(let i=1;i<race.parti
   V.$$("[data-o]").forEach(b=>b.onclick=()=>{ const o=ev[2][+b.dataset.o]; V.Race.applyTokens(race,race.parties[0],o[2]); V.sfx("click"); V.ov(`<h1>${esc(ev[0])}</h1><p>${esc(o[1])}</p><div class="btns"><button class="btn y" id="evok">Continuar</button></div>`); V.$("#evok").onclick=next; }); }
  else next(); };
 /* debate (um jogador) */
-C.debate=function(n,done){ const race=C.race, P=race.parties[0]; const qs=V.Race.debateQs(race,n===3?4:5); if(n===3) qs.push(window.DEB.find(q=>q[0]==="d_ultima"));
- const S=V.getS(); const att=[]; if(S.debt>S.start.debt*1.05) att.push("d_oposicao_divida"); if(S.done.length<3) att.push("d_oposicao_obra"); const atq=att.length?window.DEB.find(q=>q[0]===pick(att)):null; if(atq&&!race.used.includes(atq[0])){ qs.splice(2,0,atq); race.used.push(atq[0]); }
+C.debate=function(n,done){ const race=C.race, P=race.parties[0]; let qs=V.Race.debateQs(race,n===3?4:5); if(n===3) qs.push(window.DEB.find(q=>q[0]==="d_ultima"));
+ const S=V.getS(); if(race.estreia&&window.DEB_DESAFIANTE) qs=qs.map(window.DEB_DESAFIANTE); const att=[]; if(!race.estreia&&S.debt>S.start.debt*1.05) att.push("d_oposicao_divida"); if(!race.estreia&&S.done.length<3) att.push("d_oposicao_obra"); const atq=att.length?window.DEB.find(q=>q[0]===pick(att)):null; if(atq&&!race.used.includes(atq[0])){ qs.splice(2,0,atq); race.used.push(atq[0]); }
  let qi=0,score=0; const fmt=["Rádio local","Televisão regional","Debate final na televisão"][n-1]||"Debate";
  V.sfx("crowd");
  const show=()=>{ if(qi>=qs.length) return end(); const q=qs[qi]; const ord=[0,1,2,3].sort(()=>V.R()-.5); const opp=race.parties.slice(1).filter(Q=>Q.real&&window.DEBOPP[Q.real==="ad"?"psd":Q.real]).slice(0,3);

@@ -31,7 +31,7 @@ function step(){ const G=MP.G; if(!G||!["acoes","evento","deb_q","deb_rev"].incl
   G.deb.last=[]; G.players.forEach((p,i)=>{ const a=q[3][G.deb.ans[p.pid]]; V.Race.applyTokens(race,race.parties[i],a[1]); const sc=V.Race.answerScore(race,race.parties[i],a)+(votes[p.pid]||0)*1.5; G.deb.sc[p.pid]=(G.deb.sc[p.pid]||0)+sc; G.deb.last.push([p.pid,Math.round(sc*10)/10,votes[p.pid]||0]); });
   G.deb.qi++; if(G.deb.qi>=G.deb.qs.length){ const rk=G.players.map(p=>[p.pid,G.deb.sc[p.pid]||0]).sort((a,b)=>b[1]-a[1]); rk.forEach(([pid],r)=>{ race.parties[pidx(G,pid)].mom+=[3,1.5,0,-1,-2,-3][r]||-3; }); G.deb.rank=rk; G.ph="deb_res"; } else G.ph="deb_q"; }
  G.seq++; return true; }
-function deb(G){ return window.DEB.find(q=>q[0]===G.deb.qs[G.deb.qi]); }
+function deb(G){ const q=window.DEB.find(q=>q[0]===G.deb.qs[G.deb.qi]); const S=V.getS(); return window.DEB_DESAFIANTE?window.DEB_DESAFIANTE(q):q; }
 function afterWeek(G){ const race=G.race; const isDeb=race.debW.includes(race.sem); V.Race.weekEnd(race); G.sem=race.sem;
  if(isDeb){ const n=race.debW.indexOf(race.sem-1)+1; const qs=V.Race.debateQs(race,n===3?MPQ-1:MPQ).map(q=>q[0]); if(n===3) qs.push("d_ultima"); G.deb={n,qs,qi:0,sc:{},ans:{},last:null}; G.ph="deb_q"; }
  else if(race.sem>race.total){ G.res=V.Race.results(race); G.ph="noite"; }
