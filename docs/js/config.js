@@ -1,0 +1,1 @@
+window.VDC_CFG={"url": "https://rpjafeilbrozwqqfpchn.supabase.co", "key": "sb_publishable_a_el7_ZJ0nlTAL65z7cGrg_RSl5XdsD"};
