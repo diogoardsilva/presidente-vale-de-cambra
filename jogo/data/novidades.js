@@ -2,6 +2,8 @@
    O jogo mostra as novidades uma vez quando há uma versão nova, e o CHANGELOG.md do repositório é gerado a partir daqui. */
 window.NOVIDADES=[
  {v:"1.3.2",d:"2026-12-11",t:"Jogar volta a funcionar",itens:[
+  "Um jogo guardado em julho de um ano de eleições ficava preso: a campanha tinha começado mas não aparecia. Agora a campanha abre sozinha.",
+  "As atualizações chegam logo: o jogo instalado vai buscar a versão nova sempre que há internet.",
   "Quando o tempo está parado aparece um botão grande «Jogar» no meio do ecrã.",
   "O botão do canto também responde ao toque no iPhone, mesmo quando o clique se perdia.",
   "Um jogo guardado a meio da campanha ficava parado: o botão de jogar não fazia nada. Agora a campanha recomeça quando o abres.",

@@ -4,6 +4,8 @@ O que mudou em cada atualização do Presidente da Câmara: Vale de Cambra.
 
 ## 1.3.2 · Jogar volta a funcionar (2026-12-11)
 
+- Um jogo guardado em julho de um ano de eleições ficava preso: a campanha tinha começado mas não aparecia. Agora a campanha abre sozinha.
+- As atualizações chegam logo: o jogo instalado vai buscar a versão nova sempre que há internet.
 - Quando o tempo está parado aparece um botão grande «Jogar» no meio do ecrã.
 - O botão do canto também responde ao toque no iPhone, mesmo quando o clique se perdia.
 - Um jogo guardado a meio da campanha ficava parado: o botão de jogar não fazia nada. Agora a campanha recomeça quando o abres.

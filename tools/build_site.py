@@ -23,7 +23,8 @@ const V="vdc-{ver}"; const F={json.dumps(["./"]+sorted(files))};
 self.addEventListener("install",e=>{{ e.waitUntil(caches.open(V).then(c=>c.addAll(F)).then(()=>self.skipWaiting())); }});
 self.addEventListener("activate",e=>{{ e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())); }});
 self.addEventListener("fetch",e=>{{ const u=new URL(e.request.url); if(e.request.method!=="GET"||u.origin!==location.origin) return;
- e.respondWith(caches.match(e.request,{{ignoreSearch:true}}).then(r=>r||fetch(e.request).then(n=>{{ const c=n.clone(); caches.open(V).then(x=>x.put(e.request,c)); return n; }}))); }});
+ /* primeiro a rede (para receber logo as atualizações); sem internet, a cópia guardada */
+ e.respondWith(Promise.race([fetch(e.request,{{cache:"no-cache"}}).then(n=>{{ if(n.ok){{ const c=n.clone(); caches.open(V).then(x=>x.put(e.request,c)); }} return n; }}),new Promise((_,rej)=>setTimeout(()=>rej(0),4000))]).catch(()=>caches.match(e.request,{{ignoreSearch:true}}).then(r=>r||fetch(e.request)))); }});
 ''')
 idx=open(os.path.join(OUT,'index.html')).read()
 head='''<link rel="manifest" href="manifest.webmanifest">
@@ -34,7 +35,7 @@ head='''<link rel="manifest" href="manifest.webmanifest">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Presidente VDC">
-<script>if("serviceWorker" in navigator&&location.protocol==="https:") addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
+<script>if("serviceWorker" in navigator&&location.protocol==="https:") addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{ r.update(); document.addEventListener("visibilitychange",()=>{ if(!document.hidden) r.update(); }); }).catch(()=>{}));</script>
 '''
 cfgp=os.path.join(R,'tools','config.json')
 if os.path.exists(cfgp):
