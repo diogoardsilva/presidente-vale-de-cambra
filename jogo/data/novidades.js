@@ -1,6 +1,10 @@
 /* Registo de alterações. A versão mais recente fica em primeiro lugar.
    O jogo mostra as novidades uma vez quando há uma versão nova, e o CHANGELOG.md do repositório é gerado a partir daqui. */
 window.NOVIDADES=[
+ {v:"1.3.1",d:"2026-12-11",t:"Botão de jogar sempre à vista",itens:[
+  "No telemóvel na vertical, o botão de jogar e pausar estava escondido fora do ecrã. Agora os botões ficam sempre à direita e só os números de cima deslizam.",
+  "Ao sair do menu com Continuar, o tempo volta a andar se estava a andar.",
+  "No multijogador online, quem está na oposição e carrega em Jogar vê uma explicação: o tempo anda no aparelho de quem governa. Abre logo a Bancada."]},
  {v:"1.3",d:"2026-12-11",t:"Ninguém fica parado",itens:[
   "Multijogador: quem perde as eleições continua a jogar na Bancada da oposição.",
   "Cartas de moradores verdadeiros, de lugares, ruas e lojas do concelho, com seguimento meses depois.",

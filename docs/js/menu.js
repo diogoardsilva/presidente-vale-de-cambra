@@ -20,7 +20,7 @@ const intro0=V.intro; V.intro=function(){ intro0.apply(V,arguments); const menu=
 function sairParaMenu(){ const S=V.getS(); try{ if(S) V.save(); }catch(e){} V.setPlay(false,true); if(V.closePanel&&document.body.classList.contains("panel")) V.closePanel();
  const mp=V.MP; try{ if(mp.rm&&mp.rm.leave) mp.rm.leave(); }catch(e){} mp.rm=null; mp.G=null; mp.reign=false; mp.local=false; mp.isHost=false; mp.inputs={}; mp.campOn=false;
  document.body.classList.remove("mpr"); const bb=$("#bancbtn"); if(bb) bb.remove(); V.setS(null); V.render&&V.render(); V.intro(); }
-V.menuJogo=function(){ const S=V.getS(); if(!S) return; V.setPlay(false,true);
+V.menuJogo=function(){ const S=V.getS(); if(!S) return; const pb=$("#play"); if(!$("#ov").classList.contains("open")) V._aJogar=!!(pb&&!pb.classList.contains("off")); V.setPlay(false,true);
  const online=S.mp&&S.mp.mode==="online";
  V.ov(`<div class="menuj"><h1>Menu</h1><p class="sub">${esc(S.nome)} · ${esc(S.par.sigla)} · ${V.dstrS?V.dstrS(S.t):""}${S.mp?(online?" · multijogador online, sala "+esc(S.mp.code):" · multijogador no mesmo aparelho"):""}</p>
  <div class="menu"><button class="mbtn y" id="mjc">${V.MODO_IMG("play")}<span><b>Continuar</b><em>Voltar ao jogo</em></span></button>
@@ -29,7 +29,7 @@ V.menuJogo=function(){ const S=V.getS(); if(!S) return; V.setPlay(false,true);
  <button class="mbtn" id="mjh">${V.MODO_IMG("ajuda")}<span><b>Como se joga</b><em>Regras e dicas</em></span></button>
  <button class="mbtn sair" id="mjs">${V.MODO_IMG("vereacao")}<span><b>Voltar ao menu principal</b><em>${S.mp?(online?"Sais da sala. Podes voltar com o mesmo código em Jogos guardados.":"A partida fica guardada para continuar depois."):"O jogo fica guardado."}</em></span></button></div></div>`);
  V.sfx("open");
- $("#mjc").onclick=()=>{ V.sfx("click"); V.ovClose(); };
+ $("#mjc").onclick=()=>{ V.sfx("click"); V.ovClose(); if(V._aJogar) V.setPlay(true); };
  $("#mjg").onclick=()=>{ V.save(); V.toast("Jogo guardado.","good"); V.sfx("ok"); };
  $("#mjn").onclick=()=>V.novidades(V.menuJogo);
  $("#mjh").onclick=()=>{ V.sfx("click"); V.ov(`<h1>Como se joga</h1>${V.helpTxt?V.helpTxt():""}<div class="btns"><button class="btn y" id="hb2">Voltar</button></div>`); $("#hb2").onclick=()=>V.menuJogo(); };

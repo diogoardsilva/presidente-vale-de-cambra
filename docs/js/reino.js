@@ -124,7 +124,7 @@ const prevTick=V.extraTick; V.extraTick=function(S){ if(prevTick) prevTick(S); i
  else if(S.t>=S.mp.nextOpp&&!R.pending){ S.mp.nextOpp=S.t+3; R.pending=true; V.setPlay(false); setTimeout(R.oppRound,250); } };
 R._autopilot=S=>autopilot(S);
 const origTick=V.tick; V.tick=function(){ if(R.isViewer()||R.pending) return; origTick(); R.sync(); };
-const origPlay=V.setPlay; V.setPlay=function(on,silent){ if(R.isViewer()) on=false; return origPlay(on,silent); };
+const origPlay=V.setPlay; V.setPlay=function(on,silent){ if(R.isViewer()){ if(on&&!silent){ const S=V.getS(); const g=S&&R.govP(S); V.toast(`O tempo anda no jogo de ${g?g.nome:"quem governa"}. Tu jogas na Bancada da oposição.`,""); if(V.openPanel) setTimeout(()=>V.openPanel("oposicao",false),300); } on=false; } return origPlay(on,silent); };
 const origSave=V.save; V.save=function(){ const S=V.getS(); if(S&&S.mp){ if(S.mp.mode==="local"){ try{ localStorage.setItem("vdc-presidente-mp",JSON.stringify(S)); }catch(e){} } return; } origSave(); };
 R.hasLocal=()=>{ try{ return !!localStorage.getItem("vdc-presidente-mp"); }catch(e){ return false; } };
 R.resumeLocal=function(){ let S=null; try{ S=JSON.parse(localStorage.getItem("vdc-presidente-mp")); }catch(e){} if(!S) return false; V.setS(S); MP().local=true; MP().reign=true; MP().isHost=true; R.registerParts(S); V.ovClose(); V.render(); const g=R.govP(S); if(g.bot) V.setPlay(true); else R.passTo(g.pid,"governar"); return true; };
