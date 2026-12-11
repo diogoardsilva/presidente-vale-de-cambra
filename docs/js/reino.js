@@ -71,7 +71,7 @@ R.passTo=function(pid,what,cb){ const S=V.getS(); const p=S.mp.players.find(x=>x
  V.ov(`<div class="pass" style="--c:${esc(p.cor)}"><img src="${V.IC.grupo}" alt=""><h1>Passa o aparelho a ${esc(p.nome)}</h1><p>${esc(p.sigla)} · vez de ${what}.</p><div class="btns"><button class="btn y" id="pgo">Sou ${esc(p.nome)}</button></div></div>`); V.sfx("page");
  $("#pgo").onclick=()=>{ V.sfx("click"); V.ovClose(); cb&&cb(); }; };
 /* ---------- ações da oposição ---------- */
-function qkey(S){ return "q"+Math.floor(S.t/3); }
+function qkey(S){ return S.mp&&S.mp.mode==="online"?"m"+S.t:"q"+Math.floor(S.t/3); }
 function forca(S,pid,v){ S.mp.forca[pid]=(S.mp.forca[pid]||0)+v; }
 R.oppAct=function(S,pid,a,arg,post){ const p=S.mp.players.find(x=>x.pid===pid); if(!p||pid===S.mp.gov) return "";
  if(post&&["bloq","caso","apoio"].includes(post)) S.mp.post[key(p)]=post;
@@ -90,9 +90,9 @@ R.oppAct=function(S,pid,a,arg,post){ const p=S.mp.players.find(x=>x.pid===pid); 
 function oppHtml(S,pid,inPanel){ const p=S.mp.players.find(x=>x.pid===pid); const k=key(p); const post=S.mp.post[k]||"caso"; const done=S.mp.done[pid]===qkey(S); const g=R.govP(S);
  return `<div class="card"><h3 style="color:${esc(p.cor)}">${esc(p.sigla)} · ${esc(p.nome)}</h3>${V.facts([["Quem governa",`${esc(g.sigla)} (${esc(g.nome)})`],["Aprovação do presidente",Math.round(V.appr())+"%"],["Os teus vereadores",(S.cam[k]||0)+" de 7"],["Na Assembleia",(S.am[k]||0)+" de 28"],["Força acumulada",(Math.round((S.mp.forca[pid]||0)*10)/10)+""],["Dinheiro do partido",fm(S.mp.fundos[pid]||0)],["Próximas eleições","daqui a "+V.untilElec()+" meses"]])}</div>
  <label>Como votas na vereação e na Assembleia</label><select id="opost">${[["bloq","Votar contra tudo"],["caso","Votar caso a caso"],["apoio","Apoiar o executivo"]].map(([v,l])=>`<option value="${v}" ${v===post?"selected":""}>${l}</option>`).join("")}</select>
- <h3>Ação deste trimestre</h3>${done?'<div class="card"><p>Já agiste neste trimestre.</p></div>':ACTS.map(a=>`<div class="card"><h3>${a[1]}</h3><p>${a[2]}</p>${a[3]?V.facts([["Custa ao partido",fm(a[3]),"neg"]]):""}
+ <h3>${S.mp.mode==="online"?"Ação deste mês":"Ação deste trimestre"}</h3>${done?`<div class="card"><p>Já agiste ${S.mp.mode==="online"?"este mês":"neste trimestre"}. Entretanto responde às cartas e às decisões do presidente.</p></div>`:ACTS.map(a=>`<div class="card"><h3>${a[1]}</h3><p>${a[2]}</p>${a[3]?V.facts([["Custa ao partido",fm(a[3]),"neg"]]):""}
  ${a[0]==="terreno"?`<select class="oarg">${FREG.map(f=>`<option value="${f.id}">${esc(f.nome)}</option>`).join("")}</select>`:a[0]==="mocao"?`<select class="oarg">${MOC.map(m=>`<option value="${m[0]}">${esc(m[1])}</option>`).join("")}</select>`:""}
- <div class="btns"><button class="btn y" data-oppa="${a[0]}">Fazer</button></div></div>`).join("")}${inPanel?"":`<div class="btns"><button class="btn" id="oskip">Não fazer nada</button></div>`}`; }
+ <div class="btns">${(S.mp.fundos[pid]||0)<a[3]?`<span class="note">Falta dinheiro ao partido.</span>`:a[0]==="censura"&&V.appr()>=42?`<span class="note">Só com a aprovação do presidente abaixo de 42% (agora ${Math.round(V.appr())}%).</span>`:`<button class="btn y" data-oppa="${a[0]}">Fazer</button>`}</div></div>`).join("")}${inPanel?"":`<div class="btns"><button class="btn" id="oskip">Não fazer nada</button></div>`}`; }
 function wireOpp(root,pid,done){ const sel=root.querySelector("#opost");
  root.querySelectorAll("[data-oppa]").forEach(b=>b.onclick=()=>{ const card=b.closest(".card"), ar=card.querySelector(".oarg"); const a=b.dataset.oppa, arg=ar?ar.value:null; V.sfx("click"); done(a,arg,sel.value); });
  const sk=root.querySelector("#oskip"); if(sk) sk.onclick=()=>done(null,null,sel.value);
@@ -114,13 +114,15 @@ R.oppRound=function(){ const S=V.getS(); if(!S||!S.mp||S.camp||S.over){ R.pendin
    wireOpp($("#ovb"),pid,(a,arg,post,onlyPost)=>{ if(onlyPost){ S.mp.post[key(S.mp.players.find(p=>p.pid===pid))]=post; return; } const m=a?R.oppAct(S,pid,a,arg,post):(R.oppAct(S,pid,"",null,post),""); if(m) res.push(m);
     V.ov(`<h1>Oposição</h1><div class="card"><p>${esc(m||"Ficas à espera de uma oportunidade melhor.")}</p></div><div class="btns"><button class="btn y" id="onext">Continuar</button></div>`); $("#onext").onclick=()=>{ V.sfx("click"); next(); }; }); }); };
  next(); };
+R._oppHtml=(S,pid,p)=>oppHtml(S,pid,p); R._wireOpp=(r,pid,d)=>wireOpp(r,pid,d);
 /* ---------- piloto automático quando governa o computador ---------- */
 function autopilot(S){ S.dec.slice().forEach(d=>{ const c=V.scen(d); if(!c) return; const n=c[6].length; V.decide(d.uid,V.R()<.7?ri(0,Math.max(0,n-2)):ri(0,n-1)); });
  S.reqs.slice().forEach(r=>V.decideReq(r.id,V.R()<.6)); }
 /* ---------- a cada mês ---------- */
-const prevTick=V.extraTick; V.extraTick=function(S){ if(prevTick) prevTick(S); if(!S.mp) return; const g=R.govP(S); if(g&&g.bot) autopilot(S);
+const prevTick=V.extraTick; V.extraTick=function(S){ if(prevTick) prevTick(S); if(!S.mp) return; const g=R.govP(S); if(g&&(g.bot||S.mp.govAus)) autopilot(S);
  if(S.mp.mode==="online"){ applyInbox(S); /* partidos do computador */ S.mp.players.filter(p=>p.bot&&p.pid!==S.mp.gov).forEach(p=>{ if(S.t%3===0&&V.R()<0.5){ const a=pick(["imprensa","terreno","mocao","poupar"]); R.oppAct(S,p.pid,a,a==="terreno"?pick(FREG).id:a==="mocao"?pick(MOC)[0]:null,null); } }); }
  else if(S.t>=S.mp.nextOpp&&!R.pending){ S.mp.nextOpp=S.t+3; R.pending=true; V.setPlay(false); setTimeout(R.oppRound,250); } };
+R._autopilot=S=>autopilot(S);
 const origTick=V.tick; V.tick=function(){ if(R.isViewer()||R.pending) return; origTick(); R.sync(); };
 const origPlay=V.setPlay; V.setPlay=function(on,silent){ if(R.isViewer()) on=false; return origPlay(on,silent); };
 const origSave=V.save; V.save=function(){ const S=V.getS(); if(S&&S.mp){ if(S.mp.mode==="local"){ try{ localStorage.setItem("vdc-presidente-mp",JSON.stringify(S)); }catch(e){} } return; } origSave(); };
@@ -139,14 +141,14 @@ R.election=function(early){ const S=V.getS(); if(R.isViewer()) return; const mp=
 let db=null, unsub=null, writing=false, dirty=false;
 R.docRef=async function(){ if(!db){ try{ db=await Promise.race([window.claude.use("db"),new Promise(r=>setTimeout(()=>r(null),20000))]); }catch(e){ db=null; } } return db?db.doc("salas/"+MP().code.toLowerCase()):null; };
 function slim(S){ const o=Object.assign({},S); o.news=S.news.slice(0,60); o.hist=S.hist.slice(-120); o.votos=S.votos.slice(0,25); o.reports=S.reports.slice(-6); o.sessions=(S.sessions||[]).slice(-6); return o; }
-R.sync=async function(force){ const S=V.getS(); if(!S||!S.mp||S.mp.mode!=="online"||S.mp.auth!==me()) return; if(writing){ dirty=true; return; } const ref=await R.docRef(); if(!ref){ if(force) V.toast("Não foi possível guardar a partida online.","bad"); return; }
+R.sync=async function(force){ const S=V.getS(); if(!S||!S.mp||S.mp.mode!=="online"||(S.mp.auth!==me()&&!R._forcar)) return; if(writing){ dirty=true; return; } const ref=await R.docRef(); if(!ref){ if(force) V.toast("Não foi possível guardar a partida online.","bad"); return; }
  writing=true; dirty=false; S.mp.seq=(S.mp.seq||0)+1; try{ await ref.set({seq:S.mp.seq,t:S.t,s:JSON.stringify(slim(S))}); }catch(e){ V.toast("Erro ao gravar a partida: "+(e&&e.code||""),"bad"); } writing=false; R.publish(); if(dirty) R.sync(); };
 R.listen=async function(){ if(unsub) return; const ref=await R.docRef(); if(!ref) return; unsub=ref.onSnapshot(snap=>{ if(!snap.exists) return; const d=snap.data(); const cur=V.getS(); let S2; try{ S2=JSON.parse(d.s); }catch(e){ return; }
   if(R.waitingDoc){ if(cur&&cur.mp&&cur.mp.seq>=d.seq&&S2.mp.gov===cur.mp.gov) return; R.waitingDoc=false; }
   else { if(cur&&cur.mp&&cur.mp.auth===me()) return; if(cur&&cur.mp&&cur.mp.seq>=d.seq) return; }
-  MP().G=null; MP().campOn=false; MP().isHost=false; V.setS(S2); R.registerParts(S2); MP().reign=true; if(!MP().G) { MP().campOn=false; if($("#ov").classList.contains("open")&&/A preparar o mandato/.test($("#ovb").innerHTML)) V.ovClose(); } V.render(); if(V.MAP) V.MAP.ovDirty=true; },()=>{}); };
+  MP().G=null; MP().campOn=false; MP().isHost=false; V.setS(S2); R.registerParts(S2); MP().reign=true; if(!MP().G) { MP().campOn=false; if($("#ov").classList.contains("open")&&/A preparar o mandato/.test($("#ovb").innerHTML)) V.ovClose(); } V.render(); if(V.MAP) V.MAP.ovDirty=true; if(V.Palco) V.Palco.onRemote(S2); },()=>{}); };
 /* presença durante o reinado */
-R.publish=function(){ const mp=MP(); if(mp.local||!mp.rm||!mp.me) return; const S=V.getS(); const mine={vdc:{pid:mp.me.pid,nm:mp.me.nome.slice(0,24),sg:mp.me.sigla,cor:mp.me.cor,ideo:mp.me.ideo,real:mp.me.real||"",party:(mp.me.party||"").slice(0,34),in:mp.inputs[mp.me.pid]||{},host:mp.isHost&&mp.G?1:0,rg:1,auth:S&&S.mp&&S.mp.auth===me()?1:0,cmd:R.cmd||null}};
+R.publish=function(){ const mp=MP(); if(mp.local||!mp.rm||!mp.me) return; const S=V.getS(); const mine={vdc:{pid:mp.me.pid,nm:mp.me.nome.slice(0,24),sg:mp.me.sigla,cor:mp.me.cor,ideo:mp.me.ideo,real:mp.me.real||"",party:(mp.me.party||"").slice(0,34),in:mp.inputs[mp.me.pid]||{},host:mp.isHost&&mp.G?1:0,rg:1,auth:S&&S.mp&&S.mp.auth===me()?1:0,cmd:R.cmd||null,cq:R.cq||[]}};
  if(mp.isHost&&mp.G) mine.vdc.G=mp._enc(mp.G);
  mp.rm.presence(mine).catch(()=>{}); };
 R.sendCmd=function(a,arg,post){ const S=V.getS(); R.cmd={k:a?qkey(S):"p"+Date.now()%1e6,a:a||"",arg:arg||"",post:post||""}; R.publish(); };
@@ -154,7 +156,8 @@ const inbox={};
 function applyInbox(S){ Object.keys(inbox).forEach(pid=>{ const c=inbox[pid]; if(!c||c.used) return; c.used=1; if(c.a&&c.k===qkey(S)) R.oppAct(S,pid,c.a,c.arg,c.post); else if(c.post){ const p=S.mp.players.find(x=>x.pid===pid); if(p) S.mp.post[key(p)]=c.post; } }); }
 R.onPeers=function(list){ const mp=MP(); const S=V.getS();
  list.forEach(v=>{ if(v.cmd&&v.pid!==me()){ const old=inbox[v.pid]; if(!old||old.k!==v.cmd.k||old.a!==v.cmd.a||old.post!==v.cmd.post) inbox[v.pid]=Object.assign({},v.cmd); } if(v.in) mp.inputs[v.pid]=v.in; });
- if(S&&S.mp&&S.mp.auth===me()){ const before=S.mp.seq; applyInbox(S); if(S.mp.seq!==before){ V.render(); R.sync(); } }
+ R.presentes=list.map(v=>v.pid);
+ if(S&&S.mp&&S.mp.auth===me()){ const before=S.mp.seq; applyInbox(S); if(V.Palco) V.Palco.applyInbox(S,list.filter(v=>v.pid!==me())); if(S.mp.seq!==before){ V.render(); R.sync(); } }
  /* campanha a decorrer */
  const h=list.find(v=>v.host&&v.G); if(h&&h.pid!==me()&&!(h.G.ph==="noite"&&!mp.G)){ const G=mp._dec(h.G); if(!mp.G||G.seq!==mp.G.seq||G.ph!==mp.G.ph){ mp.G=G; mp.campOn=true; mp.isHost=false; mp._renderFor(me()); } return true; }
  if(mp.isHost&&mp.G){ return false; }
@@ -162,7 +165,7 @@ R.onPeers=function(list){ const mp=MP(); const S=V.getS();
 })(window.V);
 /* quem não governa (online) só pode ver: bloqueia as ações de governo */
 (function(V){ const BLOCK=["loan","a","ruaobra","proj","novalinha","nlcriar","lclose","com","camp","build","tax","soc","pay","obra","o","lei","fix","dem","dec","big","acordo","x","v","lf","lp","fi","fg","id"];
- const guard=e=>{ if(!V.Reino.isViewer()||V.MP.G) return; const el=e.target.closest("button,select,input,.opt,.acard"); if(!el||el.closest("#oppbox")||el.closest("#bar")||el.closest("#hud")) return;
+ const guard=e=>{ const S0=V.getS(); const naoGov=V.Reino.isViewer()||!!(S0&&S0.mp&&S0.mp.govAus&&S0.mp.gov!==(V.MP.me&&V.MP.me.pid)); if(!naoGov||V.MP.G) return; const el=e.target.closest("button,select,input,.opt,.acard"); if(!el||el.closest("#oppbox")||el.closest("#bancada")||el.closest(".menuj")||el.closest("#bar")||el.closest("#hud")) return;
   if(["rq","sx","sok","vok","dok","pgo"].includes(el.id)) return; const ks=Object.keys(el.dataset||{}); if(!ks.some(k=>BLOCK.includes(k))&&!["rsy","rsn","reset"].includes(el.id)) return;
   e.stopPropagation(); e.preventDefault(); V.toast("Só quem governa pode decidir. Tu fazes oposição.","bad"); V.sfx&&V.sfx("no"); };
  document.addEventListener("click",guard,true); document.addEventListener("change",guard,true); })(window.V);

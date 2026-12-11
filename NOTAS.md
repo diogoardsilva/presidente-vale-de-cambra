@@ -1,0 +1,21 @@
+Descarrega o ficheiro para o teu sistema: Windows (.exe), Mac (.dmg), Linux (.AppImage) ou Android (.apk). No iPhone, abre o site e adiciona ao ecrã principal.
+
+## 1.3 · Ninguém fica parado (2026-12-11)
+
+- Multijogador: quem perde as eleições continua a jogar na Bancada da oposição.
+- Cartas de moradores verdadeiros, de lugares, ruas e lojas do concelho, com seguimento meses depois.
+- Reagir a cada decisão do presidente: criticar, aplaudir ou exigir explicações.
+- Perguntas ao presidente na Assembleia: quem governa tem de responder e todos veem a resposta.
+- Sessões da Assembleia Municipal com votos e intervenções de cada partido, hemiciclo animado e carimbo de aprovado ou chumbado.
+- Período do público: moradores pedem a palavra na Assembleia e o presidente tem de responder.
+- Debate do estado do concelho (junho) e debate do orçamento (novembro), também no modo de um jogador.
+- Na campanha online, enquanto esperas: responde a comentários nas redes e treina para o debate com perguntas sobre o concelho.
+- Online, a oposição age todos os meses em vez de a cada três.
+- Construir em cima de casas: mostra as famílias desalojadas, o custo das expropriações, as opiniões e a votação de utilidade pública. Depois tens de decidir o realojamento.
+- Cada opção mostra tudo: o resultado, todos os efeitos, quem gosta, as consequências possíveis e quanto fica no cofre.
+- O multijogador fica guardado em Jogos guardados e na conta, para continuar mais tarde, também online.
+- Botão de menu durante o jogo, com Voltar ao menu principal.
+- Mais animações: cartões a entrar, hemiciclo, confetes nas vitórias, números a contar.
+- Esta lista de novidades, que aparece sempre que há uma atualização.
+
+Todas as novidades: [CHANGELOG.md](https://github.com/diogoardsilva/presidente-vale-de-cambra/blob/main/CHANGELOG.md)

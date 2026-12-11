@@ -21,7 +21,7 @@ function keyFor(G,kind){ if(kind==="act") return "w"+G.sem; if(kind==="ev") retu
 function hasInput(G,pid,kind){ const x=MP.inputs[pid]; return !!(x&&x[kind]&&x[kind].k===keyFor(G,kind)); }
 function pidx(G,pid){ return G.players.findIndex(p=>p.pid===pid); }
 /* ---------- avanço da partida (só o anfitrião ou o modo local) ---------- */
-function step(){ const G=MP.G; if(!G||!["acoes","evento","deb_q","deb_rev"].includes(G.ph)) return false; const need=needed(G); if(need.some(([pid,k])=>!hasInput(G,pid,k))) return false;
+function step(){ const G=MP.G; if(G&&V.Palco) V.Palco.aplicaExtras(G,MP.inputs); if(!G||!["acoes","evento","deb_q","deb_rev"].includes(G.ph)) return false; const need=needed(G); if(need.some(([pid,k])=>!hasInput(G,pid,k))) return false;
  const race=G.race;
  if(G.ph==="acoes"){ G.log=[]; G.players.forEach((p,i)=>{ if(p.bot){ V.Race.aiTurn(race,i); G.log.push(p.sigla+" fez campanha."); return; } const a=MP.inputs[p.pid].act.a||[]; a.forEach(([k,arg])=>{ const m=V.Race.act(race,i,k,arg); if(m) G.log.push(m); }); });
   const hum=G.players.filter(p=>!p.bot); if(hum.length&&V.R()<0.7){ const p=pick(hum); G.ev={pid:p.pid,i:ri(0,V.CEV.length-1)}; G.ph="evento"; } else afterWeek(G); }
@@ -46,7 +46,7 @@ function setInput(pid,kind,val){ MP.inputs[pid]=MP.inputs[pid]||{}; MP.inputs[pi
 function ovMP(h){ V.ov(`<div class="mpw">${h}</div>`); }
 function standings(G){ const poll=V.Race.poll(G.race); return `<div class="card"><h3>Sondagem</h3>${G.players.map((p,i)=>[p,poll[i]]).sort((a,b)=>b[1]-a[1]).map(([p,v])=>`<div class="pbar"><span>${esc(p.sigla)}</span><span class="bar2"><i style="width:${v*100}%;background:${p.cor}"></i></span><b>${pc(v*100)}</b></div>`).join("")}<div class="note">Margem de erro ±4 pontos.</div></div>`; }
 function renderFor(pid){ const G=MP.G, race=G.race, me=G.players.find(p=>p.pid===pid), mi=pidx(G,pid); const P=race.parties[mi];
- if(G.ph==="acoes"){ if(hasInput(G,pid,"act")) return waitScreen(G);
+ if(G.ph==="acoes"){ if(hasInput(G,pid,"act")) return waitScreen(G,null,pid);
   const picks=[]; const draw=()=>{ const acts=V.Race.ACTS.map(a=>{ const used=picks.some(p=>p[0]===a.k&&!a.fr); const dis=P.fundos<a.custo+picks.reduce((s,p)=>s+(V.Race.ACTS.find(x=>x.k===p[0]).custo),0)||used||(a.pr&&P.prom.length>=5); return `<button class="acard" data-a="${a.k}" ${dis||picks.length>=2?"disabled":""}><b>${a.nome}</b><span>${a.desc}</span><i>${a.custo?fm(a.custo):"grátis"}</i></button>`; }).join("");
    ovMP(`<div class="who" style="--c:${me.cor}">${esc(me.nome)} · ${esc(me.sigla)}</div><h1>Semana ${G.sem} de 12</h1>${G.log.length?`<div class="card"><h3>Semana passada</h3><div class="note">${G.log.map(esc).join("<br>")}</div></div>`:""}
    <div class="row2"><div class="card">${V.facts([["Fundos",fm(P.fundos)],["Próximo debate","semana "+(race.debW.find(w=>w>=G.sem)||"-")]])}</div>${standings(G)}</div>
@@ -58,21 +58,25 @@ function renderFor(pid){ const G=MP.G, race=G.race, me=G.players.find(p=>p.pid==
     else if(A.at){ box.innerHTML=`<div class="card"><h3>Atacar quem?</h3><div class="btns">${G.players.map((q,i)=>q.pid===pid?"":`<button class="btn" data-t="${i}">${esc(q.sigla)}</button>`).join("")}</div></div>`; box.querySelectorAll("[data-t]").forEach(x=>x.onclick=()=>add(+x.dataset.t)); }
     else add(null); });
    const ok=$("#mpok"); if(ok) ok.onclick=()=>{ V.sfx("ok"); setInput(pid,"act",{a:picks}); }; }; draw(); return; }
- if(G.ph==="evento"){ if(G.ev.pid!==pid||hasInput(G,pid,"ev")) return waitScreen(G,G.ev.pid!==pid?`${esc(G.players[pidx(G,G.ev.pid)].nome)} está a resolver um acontecimento de campanha.`:null); const e=V.CEV[G.ev.i];
+ if(G.ph==="evento"){ if(G.ev.pid!==pid||hasInput(G,pid,"ev")) return waitScreen(G,G.ev.pid!==pid?`${esc(G.players[pidx(G,G.ev.pid)].nome)} está a resolver um acontecimento de campanha.`:null,pid); const e=V.CEV[G.ev.i];
   ovMP(`<div class="who" style="--c:${me.cor}">${esc(me.nome)} · ${esc(me.sigla)}</div><h1>${esc(e[0])}</h1><p>${esc(e[1])}</p><div class="btns col">${e[2].map((o,i)=>`<button class="btn" data-o="${i}">${esc(o[0])}</button>`).join("")}</div>`);
   $$("[data-o]").forEach(b=>b.onclick=()=>{ V.sfx("click"); setInput(pid,"ev",{o:+b.dataset.o}); }); return; }
- if(G.ph==="deb_q"){ if(hasInput(G,pid,"ans")) return waitScreen(G); const q=deb(G); const ord=[0,1,2,3].sort(()=>V.R()-.5);
+ if(G.ph==="deb_q"){ if(hasInput(G,pid,"ans")) return waitScreen(G,null,pid); const q=deb(G); const ord=[0,1,2,3].sort(()=>V.R()-.5);
   ovMP(`<div class="who" style="--c:${me.cor}">${esc(me.nome)} · ${esc(me.sigla)}</div><div class="deb"><div class="dtop"><img src="${V.IC.debate}" alt=""><span>Debate ${G.deb.n} de 3 · pergunta ${G.deb.qi+1} de ${G.deb.qs.length}</span></div><div class="tema">${esc(q[1])}</div><h1>${esc(q[2])}</h1><h2>A tua resposta (os outros não veem até todos responderem)</h2><div class="btns col">${ord.map(i=>`<button class="btn ans" data-i="${i}">${esc(q[3][i][0])}</button>`).join("")}</div></div>`);
   $$(".ans").forEach(b=>b.onclick=()=>{ V.sfx("ok"); setInput(pid,"ans",{i:+b.dataset.i}); }); return; }
- if(G.ph==="deb_rev"){ if(hasInput(G,pid,"vote")) return waitScreen(G); const q=deb(G);
+ if(G.ph==="deb_rev"){ if(hasInput(G,pid,"vote")) return waitScreen(G,null,pid); const q=deb(G);
   ovMP(`<div class="who" style="--c:${me.cor}">${esc(me.nome)} · ${esc(me.sigla)}</div><div class="deb"><div class="tema">${esc(q[1])}</div><h1>${esc(q[2])}</h1><h2>Respostas de todos</h2>${G.players.map(p=>`<div class="oline"><b style="background:${p.cor}">${esc(p.sigla)}</b><span>«${esc(q[3][G.deb.ans[p.pid]][0])}»</span></div>`).join("")}<h2>Qual foi a melhor resposta? (não podes votar em ti)</h2><div class="btns">${G.players.filter(p=>p.pid!==pid).map(p=>`<button class="btn" data-t="${esc(p.pid)}">${esc(p.sigla)}</button>`).join("")}</div></div>`);
   V.sfx("crowd"); $$("[data-t]").forEach(b=>b.onclick=()=>{ V.sfx("click"); setInput(pid,"vote",{t:b.dataset.t}); }); return; }
  if(G.ph==="deb_res"){ const rk=G.deb.rank; ovMP(`<h1>Fim do debate ${G.deb.n}</h1><p>Quem ganhou, segundo o público e os votos dos jogadores:</p>${rk.map(([p,s],r)=>{ const pl=G.players[pidx(G,p)]; return `<div class="pbar big"><span>${r+1}. ${esc(pl.sigla)}</span><span class="bar2"><i style="width:${Math.max(4,Math.min(100,(s+8)*5))}%;background:${pl.cor}"></i></span><b>${Math.round(s*10)/10}</b></div>`; }).join("")}<div class="btns">${MP.isHost||MP.local?`<button class="btn y" id="mpc">Continuar a campanha</button>`:`<p class="note">À espera do anfitrião.</p>`}</div>`); V.sfx("win");
   const c=$("#mpc"); if(c) c.onclick=()=>{ V.sfx("click"); MP.contDeb(); if(MP.local) renderLocal(); else publishMine(true); }; return; }
  if(G.ph==="noite"){ const res=G.res; V.electionNight(G.race,res,{y:"",won:res.win===mi,btn:"Ver o vencedor"},()=>{ const w=G.players[res.win]; ovMP(`<h1>${esc(w.nome)} ganha a Câmara</h1><p>${esc(w.sigla)} com ${pc(res.tot[res.win]/res.valT*100,1)} dos votos e ${res.cam[res.win]} vereadores.</p>${G.players.map((p,i)=>`<div class="pbar"><span>${esc(p.sigla)}</span><span class="bar2"><i style="width:${res.tot[i]/res.valT*100}%;background:${p.cor}"></i></span><b>${pc(res.tot[i]/res.valT*100,1)}</b></div>`).join("")}<div class="btns"><button class="btn y" id="mpend">Continuar: ${esc(w.sigla)} governa a Câmara</button></div>`); V.sfx("win"); $("#mpend").onclick=()=>{ V.sfx("click"); V.Reino.afterNight(G,res); }; }); return; }
 }
-function waitScreen(G,msg){ const miss=needed(G).filter(([pid,k])=>!hasInput(G,pid,k)).map(([pid])=>G.players[pidx(G,pid)]);
- ovMP(`<h1>À espera</h1><p>${msg||"À espera de: "+miss.map(p=>esc(p.nome)).join(", ")}</p>${standings(G)}${G.log.length?`<div class="card note">${G.log.map(esc).join("<br>")}</div>`:""}`); }
+function waitScreen(G,msg,me0){ const miss=needed(G).filter(([pid,k])=>!hasInput(G,pid,k)).map(([pid])=>G.players[pidx(G,pid)]);
+ const wk=G.seq+"|"+G.ph+"|"+me0; const quem=miss.length?miss.map(p=>`<span class="pensa" style="--c:${p.cor}">${esc(p.sigla)} a decidir</span>`).join(""):`<span class="pensa">${esc(msg||"")}</span>`;
+ if(MP._wk===wk&&$("#esp")&&$("#ov").classList.contains("open")){ const q=$(".mpw .quem"); if(q) q.innerHTML=quem; return; } MP._wk=wk;
+ const extra=!MP.local&&me0&&V.Palco?`<div id="esp">${V.Palco.espera(G,me0)}</div>`:"";
+ ovMP(`<h1>À espera<span class="dots"><i></i><i></i><i></i></span></h1><div class="quem">${miss.length?miss.map(p=>`<span class="pensa" style="--c:${p.cor}">${esc(p.sigla)} a decidir</span>`).join(""):`<span class="pensa">${esc(msg||"")}</span>`}</div>${msg&&miss.length?`<p>${esc(msg)}</p>`:""}${extra}${standings(G)}${G.log.length?`<div class="card note">${G.log.map(esc).join("<br>")}</div>`:""}`);
+ const box=$("#esp"); if(box){ const redes=()=>{ box.innerHTML=V.Palco.espera(G,me0); liga(); }; const liga=()=>V.Palco.ligaEspera(box,G,me0,e=>{ MP.inputs[me0]=MP.inputs[me0]||{}; const cur=(MP.inputs[me0].x&&MP.inputs[me0].x.l)||[]; if(cur.length>=60) return; MP.inputs[me0].x={k:"x",l:cur.concat([e])}; MP.noRender=true; publishMine(); MP.noRender=false; },redes); liga(); } }
 
 /* ---------- modo local (mesmo aparelho) ---------- */
 function renderLocal(){ const G=MP.G; const miss=needed(G).filter(([pid,k])=>!hasInput(G,pid,k)); if(G.ph==="deb_res"||G.ph==="noite") return renderFor(G.players.find(p=>!p.bot).pid);
@@ -114,7 +118,7 @@ function dec(o){ const players=o.pl.map(a=>({pid:a[0],nome:a[1],sigla:a[2],cor:a
 function publishMine(force){ if(!MP.rm) return; if(MP.reign&&!MP.G){ V.Reino.publish(); return; } const mine={vdc:{pid:MP.me.pid,nm:MP.me.nome.slice(0,24),sg:MP.me.sigla,cor:MP.me.cor,ideo:MP.me.ideo,real:MP.me.real||"",party:(MP.me.party||"").slice(0,34),in:MP.inputs[MP.me.pid]||{},host:MP.isHost?1:0}};
  if(MP.isHost&&MP.G){ while(step()){} mine.vdc.G=enc(MP.G); }
  MP.rm.presence(mine).catch(e=>V.toast("Erro de ligação: "+(e&&e.code||""),"bad"));
- if(MP.G) renderFor(MP.me.pid); }
+ if(MP.G&&!MP.noRender) renderFor(MP.me.pid); }
 function onPeers(ch){ MP.peers=ch.peers; const list=MP.peers.map(p=>p.presence&&p.presence.vdc).filter(Boolean);
  if(MP.reign&&!(MP.isHost&&MP.G)){ V.Reino.onPeers(list); return; }
  list.forEach(v=>{ if(v.in) MP.inputs[v.pid]=v.in; });
@@ -125,7 +129,7 @@ function lobby(){ const list=MP.peers.map(p=>p.presence&&p.presence.vdc).filter(
  <div class="card"><h3>Jogadores na sala (${list.length} de 6)</h3>${list.map(v=>`<div class="pbar"><span style="color:${esc(v.cor)}">${esc(v.sg)}</span><span>${esc(v.nm)}${v.host?" (anfitrião)":""}</span></div>`).join("")}</div>
  ${MP.isHost?`<label><input type="checkbox" id="igu" checked> Começar todos iguais</label><label>Partidos do computador a mais</label><select id="nbots"><option value="0">Nenhum</option><option value="1" selected>1</option><option value="2">2</option></select><div class="btns"><button class="btn go" id="hgo" ${list.length<2?"disabled":""}>Começar a campanha</button></div>${list.length<2?'<p class="note">São precisos pelo menos 2 jogadores.</p>':""}`:`<p class="note">À espera que o anfitrião comece.</p>`}`);
  const g=$("#hgo"); if(g) g.onclick=()=>{ const pl=list.slice(0,6).map(v=>({pid:v.pid,nome:v.nm,sigla:v.sg,cor:v.cor,ideo:v.ideo,real:v.real||null,bot:false,party:v.party})); const reals=pl.map(p=>p.real).filter(Boolean); const bots=botList(Math.min(+$("#nbots").value,6-pl.length),reals); MP.G=newG(pl.concat(bots),$("#igu").checked); V.sfx("ok"); publishMine(); }; }
-MP._newG=newG; MP._renderLocal=renderLocal; MP._publish=publishMine; MP._enc=enc; MP._dec=dec; MP._renderFor=(pid)=>renderFor(pid);
+MP._onPeers=onPeers; MP._lobby=()=>lobby(); MP._newG=newG; MP._renderLocal=renderLocal; MP._publish=publishMine; MP._enc=enc; MP._dec=dec; MP._renderFor=(pid)=>renderFor(pid);
 MP.onlineSetup=async function(){ V.ov(`<h1>Multijogador online</h1><p>A ligar à sala desta página...</p>`);
  let room=null; try{ if(window.claude&&window.claude.use) room=await Promise.race([window.claude.use("room"),new Promise(r=>setTimeout(()=>r(null),15000))]); }catch(e){ room=null; }
  if(!room){ V.ov(`<h1>Online não disponível aqui</h1><p>O modo online usa a sala desta página no Claude e só funciona quando o jogo está aberto em claude.ai, partilhado com os outros jogadores, e com sessão iniciada.</p><p>Não é possível usar o router de casa como servidor: o jogo corre dentro do browser, sem acesso direto à rede.</p><p>Podes jogar no mesmo aparelho.</p><div class="btns"><button class="btn y" id="olocal">Jogar no mesmo aparelho</button><button class="btn" id="oback">Voltar</button></div>`); $("#olocal").onclick=()=>MP.localSetup(); $("#oback").onclick=()=>V.intro(); return; }

@@ -158,7 +158,7 @@ V.applyEff=function(str,ctx){ if(!str) return; ctx=ctx||{}; str=str.replace(/\{P
  return out; };
 /* texto do efeito em linguagem simples, para mostrar nas opções */
 V.effHint=function(str){ if(!str) return []; const h=[]; str=str.replace(/r\{P\}[+-][\d.]+/g,""); str.split(/\s+/).forEach(tok=>{ const m=tok.match(/^([a-zA-Z{}]+)([+-][\d.]+[kM]?)$/); if(!m) return; const k=m[1], v=amt(m[2]); const sg=v>0?"pos":"neg";
-  if(k==="c") h.push([fm(v),v>0?"pos":"neg"]); else if(k==="d") h.push(["Dívida "+(v>0?"+":"")+fm(v),v>0?"neg":"pos"]); else if(k==="l") h.push(["Freguesia "+(v>0?"+":"")+v,sg]); else if(k==="L") h.push(["Todas as freguesias "+(v>0?"+":"")+v,sg]); else if(k==="m") h.push(["Opinião "+(v>0?"+":"")+v,sg]); else if(k==="j") h.push([(v>0?"+":"")+v+" empregos",sg]); else if(k==="u") h.push(["Desemprego "+(v>0?"+":"")+v,v>0?"neg":"pos"]); else if(k==="k") h.push(["Credibilidade "+(v>0?"+":"")+v,sg]); else if(V.SVCN[k]) h.push([V.SVCN[k]+" "+(v>0?"+":"")+v,sg]); else if(k==="s") h.push(["Esgoto "+(v>0?"+":"")+v+"%",sg]); else if(k==="e") h.push(["Redes "+(v>0?"+":"")+v,sg]); });
+  if(k==="c") h.push([fm(v),v>0?"pos":"neg"]); else if(k==="d") h.push(["Dívida "+(v>0?"+":"")+fm(v),v>0?"neg":"pos"]); else if(k==="l") h.push(["Freguesia "+(v>0?"+":"")+v,sg]); else if(k==="L") h.push(["Todas as freguesias "+(v>0?"+":"")+v,sg]); else if(k==="m") h.push(["Opinião "+(v>0?"+":"")+v,sg]); else if(k==="j") h.push([(v>0?"+":"")+v+" empregos",sg]); else if(k==="u") h.push(["Desemprego "+(v>0?"+":"")+v,v>0?"neg":"pos"]); else if(k==="k") h.push(["Credibilidade "+(v>0?"+":"")+v,sg]); else if(V.SVCN[k]) h.push([V.SVCN[k]+" "+(v>0?"+":"")+v,sg]); else if(k==="s") h.push(["Esgoto "+(v>0?"+":"")+v+"%",sg]); else if(k==="e") h.push(["Redes "+(v>0?"+":"")+v,sg]); else if(k==="pop") h.push([(v>0?"+":"")+v+" habitantes",sg]); else if(k==="p") h.push(["Partido "+(v>0?"+":"")+fm(v),sg]); });
  return h; };
 
 /* ---------- finanças ---------- */
@@ -425,7 +425,7 @@ V.tick=function(){ if(S.over||S.camp) return; S.t++; const d=ym(S.t);
  if(d.m===0) yearReport(d.y-1);
  V.sfx("tick"); V.save(); V.render();
  if(d.m===6&&V.isElecYear(d.y)){ V.setPlay(false); V.Camp.start(); return; }
- if(V.AM_MESES.includes(d.m)){ const rep=V.session(); V.save(); V.render(); if(rep.res.length){ V.showSession(rep); } else V.alert({lvl:"info",ti:"Sessão da Assembleia Municipal",tx:"Sem votações. Vê em Vereação.",snd:"page"}); }
+ if(V.AM_MESES.includes(d.m)){ const rep=V.session(); V.save(); V.render(); if(rep.res.length||(rep.pub&&rep.pub.length)||rep.mp||rep.debSP){ V.showSession(rep); } else V.alert({lvl:"info",ti:"Sessão da Assembleia Municipal",tx:"Sem votações. Vê em Vereação.",snd:"page"}); }
 };
 
 /* ---------- notícias ---------- */

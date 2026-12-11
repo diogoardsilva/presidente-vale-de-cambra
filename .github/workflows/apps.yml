@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["jogo/**", "assets/**", "desktop/**", "android/**", ".github/workflows/apps.yml"]
+    paths: ["jogo/**", "assets/**", "desktop/**", "android/**", ".github/workflows/apps.yml", "NOTAS.md"]
 permissions:
   contents: write
 concurrency: { group: apps, cancel-in-progress: true }
@@ -101,3 +101,4 @@ jobs:
         with:
           tag_name: v${{ env.VERSAO }}
           files: Presidente-VDC-${{ env.VERSAO }}.apk
+          body_path: NOTAS.md

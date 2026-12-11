@@ -10,7 +10,7 @@ const sg=(v,s)=>(v>0?"+":"")+v+(s||"");
 
 /* ---------- avisos ---------- */
 const alerts=[]; let pulses=[];
-V.alert=function(a){ a.id=Math.random(); alerts.push(a); if(a.pos) pulses.push({pos:a.pos,until:performance.now()+9000,c:a.lvl==="urg"?"#ff5040":a.lvl==="mau"?"#ff8a3a":a.lvl==="bom"?"#7cc05a":"#f2d14b"});
+V.alert=function(a){ a.id=Math.random(); alerts.push(a); if(Array.isArray(a.pos)&&a.pos[0]!=null) pulses.push({pos:a.pos,until:performance.now()+9000,c:a.lvl==="urg"?"#ff5040":a.lvl==="mau"?"#ff8a3a":a.lvl==="bom"?"#7cc05a":"#f2d14b"});
  if(a.snd) V.sfx(a.snd); if(a.lvl==="urg") V.vibrar([120,80,120]);
  const S=S_(); if(S) { S.news.unshift({t:S.t,ti:a.ti,tx:a.tx,c:a.lvl==="bom"?"good":(a.lvl==="mau"||a.lvl==="urg")?"bad":""}); if(S.news.length>200) S.news.pop(); }
  drawAlerts(); if(a.lvl==="urg"){ document.body.classList.add("flash"); setTimeout(()=>document.body.classList.remove("flash"),1200); } };
@@ -73,10 +73,26 @@ V.panelBack=panelBack;
 V.openPanel=openPanel; V.curPanelName=()=>curPanel;
 function closePanel(){ hist=[]; $("#sheet").classList.remove("open"); document.body.classList.remove("panel"); curPanel=null; $$(".tb").forEach(b=>b.classList.remove("on")); V.sfx("close"); setTimeout(()=>V.setPlay(want,true),0); }
 V.closePanel=closePanel;
-const optHints=eff=>{ const h=V.effHint(eff); return h.length?`<div class="chips">${h.slice(0,5).map(x=>`<span class="chip2 ${x[1]}">${esc(x[0])}</span>`).join("")}</div>`:""; };
+const optHints=(eff,d)=>{ const h=V.effHint(eff).map(x=>d&&d.f&&/^Freguesia /.test(x[0])?[x[0].replace("Freguesia",FREG[FI[d.f]].curto),x[1]]:x); const L=V.optLinhas(eff||"",d,arguments[2]);
+ return (h.length?`<div class="chips">${h.map(x=>`<span class="chip2 ${x[1]}">${esc(x[0])}</span>`).join("")}</div>`:"")+(L.length?`<ul class="odet">${L.map(x=>`<li class="${x[1]||""}">${esc(x[0])}</li>`).join("")}</ul>`:""); };
+V.optHints=optHints;
+/* explicação completa de uma opção: consequências futuras, partidos, registos */
+V.optLinhas=function(eff,d,ultima){ const L=[]; const CEN0=window.CEN||[];
+ eff.split(/\s+/).forEach(t=>{ let m;
+  if(t.startsWith("fu:")){ const q=t.slice(3).split(/[@:]/); const c=CEN0.find(x=>x[0]===q[0]); const pr=q[2]!=null?Math.round(parseFloat(q[2])*100):100; L.push([`Consequência possível daqui a ~${q[1]||1} ${(q[1]||"1")==="1"?"mês":"meses"} (${pr}%): ${c?c[4]:"um novo problema"}`,"warn"]); }
+  else if(t.startsWith("esc:")) L.push([`Se não resolver de vez, ${Math.round(parseFloat(t.slice(4))*100)}% de hipótese de o problema voltar pior`,"warn"]);
+  else if(t.startsWith("f:")) L.push(["Fica registado: situações futuras vão lembrar-se desta escolha","info"]);
+  else if((m=t.match(/^r([a-z]+)([+-][\d.]+)$/))&&V.PART[m[1]]) L.push([`${V.PART[m[1]].nome} ${parseFloat(m[2])>0?"gosta":"não gosta"} desta escolha (${m[2]})`,parseFloat(m[2])>0?"pos":"neg"]);
+  else if((m=t.match(/^pop([+-][\d.]+)$/))) L.push([`${parseFloat(m[1])>0?"Chegam":"Saem do concelho"} ${Math.abs(parseFloat(m[1]))} pessoas`,parseFloat(m[1])>0?"pos":"neg"]);
+  else if((m=t.match(/^p([+-][\d.]+[kM]?)$/))) L.push([`Dinheiro do teu partido: ${m[1]}`,m[1][0]==="+"?"pos":"neg"]);
+  else if((m=t.match(/^L([+-][\d.]+)$/))) {}
+ });
+ if(ultima&&!/fu:|esc:/.test(eff)) L.push(["Empurrar o problema costuma fazê-lo crescer (60% de hipótese de voltar)","warn"]);
+ const cash=(eff.match(/(?:^|\s)c([+-][\d.]+)([kM]?)/)||[]); if(cash[1]){ const v=parseFloat(cash[1])*(cash[2]==="M"?1e6:cash[2]==="k"?1e3:1); const S=S_(); if(v<0&&S&&S.cash+v<0) L.push(["O cofre não chega: vais ter de pedir empréstimo ou cortar noutro lado","neg"]); else if(v<0&&S) L.push([`Fica no cofre: ${fm(S.cash+v)}`,"info"]); }
+ return L; };
 function decCard(d){ const c=V.scen(d); const fN=d.f?FREG[FI[d.f]].nome:"Concelho";
  return `<div class="card dec"><div class="sub">${esc(fN)} · responder até ${V.dstr(d.prazo)} · ${esc(c[1])}</div><h3>${esc(V.fillTxt(c[4],d))}</h3><p>${esc(V.fillTxt(c[5],d))}</p>
- <div class="opts">${c[6].map((o,i)=>`<button class="opt" data-dec="${d.uid}" data-o="${i}"><b>${esc(V.fillTxt(o[0],d))}</b>${optHints(o[2])}</button>`).join("")}</div>
+ <div class="opts">${c[6].map((o,i)=>`<button class="opt" data-dec="${d.uid}" data-o="${i}"><b>${esc(V.fillTxt(o[0],d))}</b><span class="res">${esc(V.fillTxt(o[1],d))}</span>${optHints(o[2],d,i===c[6].length-1&&c[6].length>2&&!d.dyn)}</button>`).join("")}</div>
  ${d.rua!=null?`<button class="btn sm" data-rua="${d.rua}">Ver a ${esc(window.RUAS[d.rua][0])}</button>`:""}${V.decProcHtml?V.decProcHtml(d):""}</div>`; }
 function reqCard(r){ const f=FREG[FI[r.fi]];
  return `<div class="card"><h3>${esc(r.titulo)}</h3><div class="sub">${esc(r.quem)} · ${f.curto} · responder até ${V.dstr(r.prazo)}</div>
@@ -273,7 +289,7 @@ function frame(now){ const dt=Math.min(100,now-last); last=now; T0+=dt; const S=
  /* marcadores no ecrã */
  const bob=Math.sin(T0/250)*3; const now2=performance.now(); pulses=pulses.filter(p=>p.until>now2);
  pulses.forEach(p=>{ const [sx,sy]=M.w2s(p.pos[0]*M.TS+5,p.pos[1]*M.TS+4); const r=((now2/12)%40)+8; cx.strokeStyle=p.c; cx.lineWidth=3; cx.globalAlpha=1-r/48; cx.beginPath(); cx.arc(sx,sy,r,0,7); cx.stroke(); cx.globalAlpha=1; });
- if(S&&S.mode==="solo"){ S.dec.forEach(d=>{ const [sx,sy]=M.w2s(d.pos[0]*M.TS+5,d.pos[1]*M.TS); mark(sx,sy-16+bob,"#4aa0f0","q"); });
+ if(S&&S.mode==="solo"){ S.dec.forEach(d=>{ if(!d.pos) return; const [sx,sy]=M.w2s(d.pos[0]*M.TS+5,d.pos[1]*M.TS); mark(sx,sy-16+bob,"#4aa0f0","q"); });
   S.reqs.forEach(r=>{ const [sx,sy]=M.w2s(r.pos[0]*M.TS+5,r.pos[1]*M.TS); mark(sx,sy-16+bob,"#f2d14b","e"); });
   S.inc.forEach(x=>{ const [sx,sy]=M.w2s(x.pos[0]*M.TS+4,x.pos[1]*M.TS); drop(sx,sy-12+bob*.6); }); }
  if(V.drawScreenExtra) V.drawScreenExtra(cx,T0,dt,S);

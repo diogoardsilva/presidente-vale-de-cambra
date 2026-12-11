@@ -46,3 +46,13 @@ open(os.path.join(OUT,'privacidade.html'),'w').write(PRIV)
 open(os.path.join(OUT,'index.html'),'w').write(idx)
 open(os.path.join(OUT,'.nojekyll'),'w').write('')
 print('site gerado, versão',ver,len(files),'ficheiros')
+# registo de alterações: CHANGELOG.md (tudo) e NOTAS.md (a versão mais recente, usada nas releases)
+try:
+    import subprocess
+    nov=json.loads(subprocess.run(['node','-e','global.window={};require(process.argv[1]);console.log(JSON.stringify(window.NOVIDADES))',os.path.join(SRC,'data','novidades.js')],capture_output=True,text=True,check=True).stdout)
+    sec=lambda n:f"## {n['v']} · {n['t']} ({n['d']})\n\n"+"\n".join("- "+i for i in n['itens'])+"\n"
+    open(os.path.join(R,'CHANGELOG.md'),'w').write("# Novidades\n\nO que mudou em cada atualização do Presidente da Câmara: Vale de Cambra.\n\n"+"\n".join(sec(n) for n in nov))
+    open(os.path.join(R,'NOTAS.md'),'w').write("Descarrega o ficheiro para o teu sistema: Windows (.exe), Mac (.dmg), Linux (.AppImage) ou Android (.apk). No iPhone, abre o site e adiciona ao ecrã principal.\n\n"+sec(nov[0])+"\nTodas as novidades: [CHANGELOG.md](https://github.com/diogoardsilva/presidente-vale-de-cambra/blob/main/CHANGELOG.md)\n")
+    print('changelog gerado:',nov[0]['v'])
+except Exception as e:
+    print('changelog não gerado:',e)

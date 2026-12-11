@@ -27,6 +27,7 @@ button,input,select,textarea,option{font:inherit;color:inherit;font-feature-sett
 button{cursor:pointer}
 img{image-rendering:pixelated;image-rendering:crisp-edges}
 .pi{width:22px;height:22px;display:inline-block;vertical-align:middle}
+body .mbtn.y,body .mbtn.y b{color:var(--ink)}body .mbtn.y em{color:var(--mute)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 
@@ -107,6 +108,94 @@ body .street canvas{border-radius:16px;border:1px solid var(--line2)}
 body #mbar{background:rgba(255,255,255,.06)}body #mbar i{background:linear-gradient(90deg,var(--az),var(--y))}
 body.land #bar{margin:10px 10px 10px 0;border-radius:22px}
 </style>
+<style id="palco">
+/* ===== animações e detalhes ===== */
+@keyframes entra{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes cai{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+@keyframes sai{to{opacity:0;transform:translateX(60px) rotate(4deg);height:0;margin:0;padding:0}}
+@keyframes brilho{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes pulsa2{0%,100%{box-shadow:0 8px 24px rgba(0,0,0,.4),0 0 0 0 rgba(245,197,66,.5)}50%{box-shadow:0 8px 24px rgba(0,0,0,.4),0 0 0 9px rgba(245,197,66,0)}}
+@keyframes ponto{0%,80%,100%{opacity:.2;transform:translateY(0)}40%{opacity:1;transform:translateY(-4px)}}
+@keyframes carimbo{0%{opacity:0;transform:rotate(-14deg) scale(2.6)}60%{opacity:1;transform:rotate(-9deg) scale(.92)}100%{opacity:1;transform:rotate(-9deg) scale(1)}}
+@keyframes lugar{from{opacity:0;transform:scale(0)}to{opacity:1;transform:scale(1)}}
+@keyframes anel{from{opacity:0;stroke-width:0}to{opacity:1;stroke-width:2.6}}
+@keyframes bump{0%{transform:scale(1)}35%{transform:scale(1.16)}100%{transform:scale(1)}}
+@keyframes sobe{0%{opacity:0;transform:translate(-50%,10px) scale(.9)}15%{opacity:1;transform:translate(-50%,0) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-70px)}}
+@keyframes fala{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:none}}
+#ovb>*{animation:entra .38s cubic-bezier(.2,.8,.2,1) both}
+#ovb>*:nth-child(2){animation-delay:.04s}#ovb>*:nth-child(3){animation-delay:.08s}#ovb>*:nth-child(4){animation-delay:.12s}#ovb>*:nth-child(5){animation-delay:.16s}#ovb>*:nth-child(n+6){animation-delay:.2s}
+.ent{animation:entra .42s cubic-bezier(.2,.8,.2,1) both}
+#sb .card{animation:entra .35s cubic-bezier(.2,.8,.2,1) both}
+#sb .card:nth-child(2){animation-delay:.03s}#sb .card:nth-child(3){animation-delay:.06s}#sb .card:nth-child(4){animation-delay:.09s}#sb .card:nth-child(n+5){animation-delay:.12s}
+.btn,.opt,.mbtn,.acard{transition:transform .12s ease,box-shadow .2s ease,background .2s ease,filter .2s}
+.btn:active,.opt:active,.mbtn:active,.acard:active{transform:scale(.97)}
+.btn.y{background-size:200% 100%}
+.btn.y:hover{background-image:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%),linear-gradient(180deg,#ffd866,var(--y2));animation:brilho 1.2s linear}
+.bump{animation:bump .45s ease}
+/* opções com tudo explicado */
+.opt .res{display:block;font-size:13.5px;color:var(--mute);margin:4px 0 2px;line-height:1.35}
+.odet{margin:6px 0 0;padding:0;list-style:none;display:grid;gap:3px}
+.odet li{font-size:12.5px;line-height:1.3;padding-left:18px;position:relative;color:var(--mute)}
+.odet li::before{content:"•";position:absolute;left:5px;color:var(--mute)}
+.odet li.warn::before{content:"⚠";left:2px;color:#f5c542}.odet li.pos::before{content:"▲";font-size:10px;top:2px;color:#7cc05a}.odet li.neg::before{content:"▼";font-size:10px;top:2px;color:#ee6a58}.odet li.info::before{content:"ℹ";color:#7fb0ff}
+.chip2.info{background:rgba(59,123,224,.18);color:#b9d2ff}
+/* hemiciclo */
+.hemi{display:block;width:100%;max-width:440px;margin:6px auto 4px;overflow:visible}
+.hemi .hs{stroke:rgba(0,0,0,.45);stroke-width:1}
+.hemi.anim .hs{animation:lugar .35s cubic-bezier(.3,1.6,.5,1) both;animation-delay:var(--d);transform-box:fill-box;transform-origin:center}
+.hemi .hv{fill:none;stroke-width:2.6}
+.hemi.anim .hv{animation:anel .3s ease both;animation-delay:calc(var(--d) + .9s)}
+.hemi .hv.sim{stroke:#7cd56a}.hemi .hv.nao{stroke:#ff6b5b}.hemi .hv.abs{stroke:#c9c4a6;stroke-dasharray:3 2}
+.leg{display:flex;flex-wrap:wrap;gap:6px 12px;justify-content:center;font-size:12.5px;color:var(--mute);margin:4px 0 8px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.sessao{position:relative}
+.ses-ab{text-align:center}.ses-ico{font-size:40px;animation:cai .5s ease both}
+.ponto{position:relative;text-align:center;padding-bottom:8px}
+.conta{font-size:18px;font-weight:700;margin:6px 0}
+.carimbo{position:absolute;right:4px;top:42%;padding:6px 14px;border:4px solid;border-radius:10px;font-weight:900;font-size:22px;letter-spacing:.08em;animation:carimbo .5s cubic-bezier(.3,1.4,.5,1) both;animation-delay:1.4s;background:rgba(10,17,28,.55)}
+.carimbo.ok{color:#7cd56a;border-color:#7cd56a}.carimbo.no{color:#ff6b5b;border-color:#ff6b5b}
+.fala{border-left:4px solid var(--c,#7fb0ff);background:rgba(255,255,255,.05);border-radius:4px 14px 14px 4px;padding:10px 12px;margin:8px 0;animation:fala .45s ease both}
+.fala p{margin:4px 0;font-style:italic}.fala em{font-size:12.5px;color:var(--mute)}
+.fala.pub{--c:#f5c542}
+.passos{display:flex;gap:6px;justify-content:center;margin:12px 0 2px}.passos i{width:8px;height:8px;border-radius:9px;background:rgba(255,255,255,.18);transition:all .3s}.passos i.on{width:22px;background:var(--y)}.passos i.ok{background:rgba(245,197,66,.5)}
+/* bancada da oposição */
+.placar{background:linear-gradient(135deg,color-mix(in srgb,var(--c) 28%,transparent),rgba(16,26,42,.8));border:1px solid var(--line2);border-radius:20px;padding:14px;margin-bottom:12px;animation:entra .4s ease both}
+.pl-t{display:flex;align-items:baseline;gap:10px}.pl-t b{font-size:26px;font-weight:900;color:var(--c)}.pl-t span{color:var(--mute)}
+.pl-g{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;margin-top:10px}.pl-g em{display:block;font-style:normal;font-size:12px;color:var(--mute)}.pl-g b{font-size:18px}
+.pl-g .bar2{display:block;height:6px;margin-top:4px}.pl-g .bar2 i{transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.rank{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.rank span{font-size:12.5px;padding:3px 9px;border-radius:99px;background:rgba(255,255,255,.06);border:1px solid color-mix(in srgb,var(--c) 60%,transparent)}.rank span.eu{background:color-mix(in srgb,var(--c) 35%,transparent);font-weight:700}
+section.banc{margin:14px 0}section.banc>h2{display:flex;align-items:center;gap:8px;font-size:18px}
+.bdg{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:99px;background:#ef5d5d;color:#fff;font-size:12px;font-weight:800;font-style:normal}
+.carta{border-left:4px solid #f5c542}.carta.cont{border-left-color:#7fb0ff}.carta.saiu,.feed.saiu{animation:sai .4s ease forwards;overflow:hidden}
+.feed.neg{border-left:4px solid #ef5d5d}.feed .rx{gap:6px}
+.vrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:12px;overflow:hidden}.seg button{background:transparent;border:0;color:var(--ink);padding:8px 12px;font:inherit;font-size:13.5px;cursor:pointer;transition:background .2s}
+.seg button.on.sim{background:rgba(124,213,106,.3)}.seg button.on.nao{background:rgba(255,107,91,.3)}.seg button.on.abs{background:rgba(201,196,166,.25)}
+.iopts{display:grid;gap:8px}.iop.on,.ans.on{outline:2px solid var(--y);background:rgba(245,197,66,.12)!important}.iop .fal{display:block;font-style:italic;font-size:13px;color:var(--mute);margin-top:4px}
+#bancbtn{position:fixed;left:12px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:40;display:flex;align-items:center;gap:6px;padding:10px 14px;border-radius:999px;border:1px solid var(--line2);background:var(--glass);color:var(--ink);font:inherit;font-weight:700;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 24px rgba(0,0,0,.4);cursor:pointer;animation:entra .4s ease both}
+#bancbtn .bi{font-size:18px}#bancbtn .bdg{position:absolute;top:-6px;right:-6px}#bancbtn.pulsa{animation:pulsa2 2s ease infinite}
+body.land #bancbtn{bottom:14px;left:12px}
+/* espera na campanha */
+.dots{display:inline-flex;gap:4px;margin-left:8px;vertical-align:middle}.dots i{width:7px;height:7px;border-radius:50%;background:var(--y);animation:ponto 1.2s infinite}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+.quem{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.pensa{padding:4px 10px;border-radius:99px;border:1px solid color-mix(in srgb,var(--c,#7fb0ff) 70%,transparent);background:color-mix(in srgb,var(--c,#7fb0ff) 18%,transparent);font-size:13px;animation:pulsa2 2.4s ease infinite}
+.espera{border:1px solid rgba(245,197,66,.35);background:linear-gradient(180deg,rgba(245,197,66,.08),rgba(16,26,42,.6))}
+.coment{background:rgba(255,255,255,.06);border-radius:14px 14px 14px 4px;padding:8px 12px;margin:6px 0 10px}.coment p{margin:2px 0}
+.btn.bom{background:rgba(124,213,106,.28)!important;border-color:#7cd56a!important}.btn.mau{background:rgba(255,107,91,.25)!important;border-color:#ff6b5b!important;animation:shake .35s}
+/* menu do jogo e novidades */
+#menub{min-width:44px;padding:0 10px}.hamb{display:inline-flex;flex-direction:column;gap:4px}.hamb i{display:block;width:18px;height:2px;border-radius:2px;background:var(--ink)}
+.menuj .menu{margin-top:10px}.mbtn.sair{border-color:rgba(255,107,91,.4)}
+.novb{border:1px solid rgba(245,197,66,.45);background:linear-gradient(135deg,rgba(245,197,66,.16),rgba(59,123,224,.12));animation:cai .5s ease both}.novb.sai{animation:sai .3s ease forwards}
+.novo{font-style:normal;font-size:11px;font-weight:800;background:#ef5d5d;color:#fff;padding:1px 7px;border-radius:99px;vertical-align:2px;margin-left:4px}
+.nov ul{margin:6px 0 0;padding-left:18px}.nov li{margin:3px 0;line-height:1.4}.nov.nova{border:1px solid rgba(245,197,66,.4)}
+/* construir em cima de casas */
+#placebar.demol{flex-wrap:wrap;max-height:70vh;overflow:auto}#placebar .pdet{flex-basis:100%;border-left:4px solid #ff6b5b;padding:4px 10px;margin-bottom:6px;animation:cai .3s ease both}#placebar .pdet h3{margin:0 0 4px;font-size:15px}
+/* números a flutuar depois de uma decisão */
+.flut{position:fixed;left:50%;top:40%;z-index:300;pointer-events:none;padding:6px 12px;border-radius:99px;font-weight:800;font-size:15px;background:rgba(10,17,28,.85);border:1px solid var(--line2);animation:sobe 1.8s ease forwards;white-space:nowrap}
+.flut.pos{color:#7cd56a}.flut.neg{color:#ff6b5b}
+#confetes{position:fixed;inset:0;z-index:400;pointer-events:none}
+.ans.bom{background:rgba(124,213,106,.28)!important}.ans.mau{background:rgba(255,107,91,.25)!important}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important;transition:none!important}}
+</style>
 </head>
 <body>
 <style>
@@ -135,7 +224,7 @@ body.land #toast{right:auto;width:min(60%,460px)}body.land .tst{font-size:14px;p
 </style>
 <div id="app">
  <header id="hud">
-  <div class="chip" id="cDate"></div><div class="chip" id="cCash"></div><div class="chip big" id="cAppr"></div><div class="chip" id="cVer" title="Vereação"></div><div class="chip" id="cElec"></div>
+  <button class="hb" id="menub" aria-label="Menu"><span class="hamb"><i></i><i></i><i></i></span></button><div class="chip" id="cDate"></div><div class="chip" id="cCash"></div><div class="chip big" id="cAppr"></div><div class="chip" id="cVer" title="Vereação"></div><div class="chip" id="cElec"></div>
   <button class="hb" id="mute" aria-label="Som"></button><button class="hb off" id="spd" aria-label="Velocidade"></button><button class="hb off" id="play" aria-label="Jogar ou pausar"></button>
  </header>
  <div id="mbar"><i></i></div>
@@ -359,6 +448,8 @@ body.land #placebar{bottom:12px;left:calc(50% - 90px)}
 <script src="data/cenarios5.js"></script>
 <script src="data/debates.js"></script>
 <script src="data/debates2.js"></script>
+<script src="data/cartas.js"></script>
+<script src="data/novidades.js"></script>
 <script src="js/base.js"></script>
 <script src="js/sentido.js"></script>
 <script>
@@ -374,9 +465,12 @@ body.land #placebar{bottom:12px;left:calc(50% - 90px)}
 <script src="js/mp.js"></script>
 <script src="js/reino.js"></script>
 <script src="js/agenda.js"></script>
+<script src="js/palco.js"></script>
 <script src="js/nuvem.js"></script>
 <script src="js/conta.js"></script>
 <script src="js/osm.js"></script>
 <script src="js/main.js"></script>
+<script src="js/menu.js"></script>
+<script src="js/anim.js"></script>
 </body>
 </html>
