@@ -1,3 +1,4 @@
+PRIV=open(__import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)),"privacidade.html")).read()
 """Gera o site (docs/) a partir de jogo/: app instalável (PWA) que funciona sem internet."""
 import os, shutil, hashlib, json, re
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -34,7 +35,13 @@ head='''<link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="Presidente VDC">
 <script>if("serviceWorker" in navigator&&location.protocol==="https:") addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
 '''
+cfgp=os.path.join(R,'tools','config.json')
+if os.path.exists(cfgp):
+    cfg=json.load(open(cfgp))
+    open(os.path.join(OUT,'js','config.js'),'w').write('window.VDC_CFG='+json.dumps({"url":cfg["url"],"key":cfg["key"]})+';')
+    idx=idx.replace('<script src="js/plataforma.js"></script>','<script src="js/config.js"></script>\n<script src="js/plataforma.js"></script>',1)
 idx=idx.replace('</head>',head+'</head>',1)
+open(os.path.join(OUT,'privacidade.html'),'w').write(PRIV)
 open(os.path.join(OUT,'index.html'),'w').write(idx)
 open(os.path.join(OUT,'.nojekyll'),'w').write('')
 print('site gerado, versão',ver,len(files),'ficheiros')

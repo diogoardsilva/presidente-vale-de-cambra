@@ -12,9 +12,11 @@ V.intro=function(){ const sv=V.load(); const canCont=sv&&!sv.over&&sv.v===3;
  ${V.Reino.hasLocal()?`<button class="mbtn y" id="mcmp">${V.MODO_IMG("grupo")}<span><b>Continuar multijogador</b><em>A partida no mesmo aparelho que ficou a meio</em></span></button>`:""}
  <button class="mbtn" id="mloc">${V.MODO_IMG("grupo")}<span><b>Multijogador no mesmo aparelho</b><em>2 a 6 partidos: quem ganha governa, os outros fazem oposição</em></span></button>
  <button class="mbtn" id="monl">${V.MODO_IMG("debate")}<span><b>Multijogador online</b><em>Até 6 partidos: campanha, debates e depois quem ganha governa</em></span></button>
+ ${V.temContas&&V.temContas()?`<button class="mbtn" id="mconta">${V.MODO_IMG("grupo")}<span><b>Conta</b><em>Gravar os jogos na cloud e jogar online</em></span></button>`:""}
  <button class="mbtn" id="mhelp">${V.MODO_IMG("ajuda")}<span><b>Como se joga</b><em>Regras e dicas</em></span></button></div>
  <p class="note">Dica: roda o telemóvel para jogar na horizontal.</p>`);
  if(canCont) $("#mcont").onclick=()=>{ V.audioUnlock(); V.sfx("ok"); V.setS(sv); V.ovClose(); V.render(); V.toast("Bem-vindo de volta. Carrega em Jogar.",""); startMusic(); };
+ { const c=$("#mconta"); if(c) c.onclick=()=>{ V.audioUnlock(); V.ecraConta(); }; }
  { const j=$("#mjogos"); if(j) j.onclick=()=>{ V.audioUnlock(); V.ecraJogos(); }; }
  { const c=$("#mcmp"); if(c) c.onclick=()=>{ V.audioUnlock(); V.sfx("ok"); V.Reino.resumeLocal(); startMusic(); }; }
  $("#mnew").onclick=()=>{ V.audioUnlock(); V.sfx("click"); newForm(); };
